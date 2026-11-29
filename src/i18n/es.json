@@ -87,7 +87,37 @@
   },
   "settings": {
     "title": "Ajustes",
-    "version": "Versión {{version}}"
+    "version": "Versión {{version}}",
+    "saveFailed": "No se ha podido guardar el ajuste.",
+    "language": {
+      "title": "Idioma",
+      "system": "Automático",
+      "hint": "Automático usa el idioma del móvil."
+    },
+    "motion": {
+      "title": "Animaciones",
+      "label": "Reducir animaciones",
+      "hint": "Quita los efectos y las transiciones.",
+      "system": "El móvil ya pide reducirlas."
+    },
+    "data": {
+      "title": "Datos",
+      "hint": "Tus metas y tu historial se guardan solo en este móvil.",
+      "erase": "Borrar datos",
+      "first": "¿Borrar todas tus metas y tu historial?",
+      "continue": "Continuar",
+      "second": "No se puede deshacer. ¿Borrarlo todo?",
+      "confirm": "Borrar todo",
+      "done": "Datos borrados.",
+      "failed": "No se ha podido borrar."
+    },
+    "about": {
+      "title": "Acerca de",
+      "privacy": "Qué se guarda y dónde",
+      "licenses": "Software de terceros",
+      "source": "Código en GitHub",
+      "sourceHint": "Se abre en el navegador"
+    }
   },
   "goals": {
     "presets": {
@@ -159,5 +189,32 @@
   "edit": {
     "title": "Editar metas",
     "empty": "Aún no tienes metas."
+  },
+  "privacy": {
+    "title": "Privacidad",
+    "storage": {
+      "title": "Tus datos",
+      "body": "Las metas, el historial y los ajustes se guardan solo en este dispositivo. No hay cuentas ni servidores."
+    },
+    "network": {
+      "title": "Sin conexión",
+      "body": "La app no pide ningún permiso de Android, ni siquiera acceso a Internet. No recoge estadísticas ni muestra publicidad."
+    },
+    "backup": {
+      "title": "Copias de seguridad",
+      "body": "La app pide a Android que no incluya tus datos en las copias de seguridad ni al pasar a otro móvil. Si la desinstalas, se pierden."
+    },
+    "erase": {
+      "title": "Borrarlos",
+      "body": "En Ajustes, «Borrar datos» elimina las metas, el historial y las copias de datos dañados. El idioma y las animaciones se conservan hasta que desinstales la app."
+    },
+    "links": {
+      "title": "Enlaces",
+      "body": "«Código en GitHub» abre tu navegador. Esa página está fuera de la app y se rige por la privacidad de GitHub."
+    }
+  },
+  "licenses": {
+    "title": "Licencias",
+    "intro": "Commitly incluye software de terceros. Toca cada uno para leer su licencia."
   }
 }

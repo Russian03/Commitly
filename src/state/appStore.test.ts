@@ -67,8 +67,8 @@ describe('load', () => {
     const memory = memoryStorage()
     let fail = true
     const { state } = setup({
+      ...memory,
       get: (key) => (fail ? Promise.reject(new Error('sin acceso')) : memory.get(key)),
-      set: memory.set,
     })
 
     await state().load()
@@ -202,8 +202,7 @@ describe('fallos de escritura', () => {
     const memory = memoryStorage()
     const control = { fail: false }
     const storage = {
-      entries: memory.entries,
-      get: memory.get,
+      ...memory,
       set: (key: string, value: string) =>
         control.fail ? Promise.reject(new Error('disco lleno')) : memory.set(key, value),
     }
@@ -231,6 +230,52 @@ describe('fallos de escritura', () => {
   })
 })
 
+describe('eraseData', () => {
+  it('lo borra todo y deja el día de hoy registrado', async () => {
+    const storage = memoryStorage({
+      [DATA_KEY]: encodeDocument(SAMPLE),
+      [`${DATA_KEY}.corrupt.1`]: 'roto',
+    })
+    const { state } = setup(storage)
+    await state().load()
+
+    await expect(state().eraseData()).resolves.toBe(true)
+    await settle()
+
+    expect(state().data.goals).toEqual([])
+    expect(state().data.days).toEqual({ '2026-11-27': { scheduled: [], done: [] } })
+    expect([...storage.entries.keys()]).toEqual([DATA_KEY])
+    expect(stored(storage).days).toEqual(state().data.days)
+  })
+
+  it('si no se puede, avisa y conserva lo que hay', async () => {
+    const memory = memoryStorage({ [DATA_KEY]: encodeDocument(SAMPLE) })
+    let fail = false
+    const { state } = setup({
+      ...memory,
+      set: (key, value) =>
+        fail ? Promise.reject(new Error('disco lleno')) : memory.set(key, value),
+    })
+    await state().load()
+    await settle()
+    const before = state().data
+    fail = true
+
+    await expect(state().eraseData()).resolves.toBe(false)
+
+    expect(state().data).toBe(before)
+  })
+
+  it('no hace nada antes de haber cargado', async () => {
+    const storage = memoryStorage({ [DATA_KEY]: encodeDocument(SAMPLE) })
+    const { state } = setup(storage)
+
+    await expect(state().eraseData()).resolves.toBe(false)
+
+    expect(storage.entries.get(DATA_KEY)).toBe(encodeDocument(SAMPLE))
+  })
+})
+
 describe('startOver', () => {
   it('empieza de cero tras datos dañados', async () => {
     const { state } = setup(memoryStorage({ [DATA_KEY]: 'roto' }))
@@ -245,7 +290,7 @@ describe('startOver', () => {
   it('si no se puede escribir lo comunica y sigue donde estaba', async () => {
     const memory = memoryStorage({ [DATA_KEY]: 'roto', [`${DATA_KEY}.corrupt.1`]: 'roto' })
     const { state } = setup({
-      get: memory.get,
+      ...memory,
       set: () => Promise.reject(new Error('disco lleno')),
     })
     await state().load()

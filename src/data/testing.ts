@@ -32,5 +32,9 @@ export function memoryStorage(initial: Record<string, string> = {}): MemoryStora
       entries.set(key, value)
       return Promise.resolve()
     },
+    remove: (key) => {
+      entries.delete(key)
+      return Promise.resolve()
+    },
   }
 }

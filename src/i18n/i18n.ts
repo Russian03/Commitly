@@ -3,8 +3,8 @@ import { createInstance } from 'i18next'
 import { initReactI18next } from 'react-i18next'
 import en from './en.json'
 import es from './es.json'
-import type { Language } from './language'
-import { resolveLanguage } from './language'
+import type { Language, LanguageChoice } from './language'
+import { effectiveLanguage } from './language'
 
 export function createI18n(language: Language): I18n {
   const instance = createInstance()
@@ -19,18 +19,17 @@ export function createI18n(language: Language): I18n {
   return instance
 }
 
-/** Mantiene el idioma al día si cambia en el móvil. Devuelve cómo dejar de seguirlo. */
-export function followDeviceLanguage(i18n: I18n): () => void {
-  const markDocument = () => {
-    document.documentElement.lang = i18n.language
-  }
-  const update = () => {
-    void i18n.changeLanguage(resolveLanguage(navigator.languages)).then(markDocument)
+/** Aplica el idioma elegido; con «automático», sigue al móvil. Devuelve cómo dejar de hacerlo. */
+export function followLanguage(i18n: I18n, choice: LanguageChoice): () => void {
+  const apply = () => {
+    const language = effectiveLanguage(choice, navigator.languages)
+    document.documentElement.lang = language
+    void i18n.changeLanguage(language)
   }
 
-  markDocument()
-  window.addEventListener('languagechange', update)
+  apply()
+  window.addEventListener('languagechange', apply)
   return () => {
-    window.removeEventListener('languagechange', update)
+    window.removeEventListener('languagechange', apply)
   }
 }

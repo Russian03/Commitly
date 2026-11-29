@@ -1,6 +1,6 @@
 import * as m from 'motion/react-m'
 import type { ColorLevel } from '../../domain/level'
-import { prefersReducedMotion } from '../../ui/motion'
+import { useReducedMotion } from '../../ui/motion'
 import styles from './Medal.module.css'
 import { ringSeconds, STEP_SECONDS } from './ringTiming'
 
@@ -45,7 +45,7 @@ interface RingProps {
  * no cuáles.
  */
 function Ring({ done, total }: RingProps) {
-  const animate = !prefersReducedMotion()
+  const animate = !useReducedMotion()
 
   return (
     <>

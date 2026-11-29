@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import en from './en.json'
 import es from './es.json'
-import { createI18n, followDeviceLanguage } from './i18n'
+import { createI18n, followLanguage } from './i18n'
 
 function keysOf(tree: object, prefix = ''): string[] {
   return Object.entries(tree).flatMap(([key, value]: [string, unknown]) =>
@@ -41,26 +41,44 @@ describe('createI18n', () => {
   })
 })
 
-describe('followDeviceLanguage', () => {
-  it('marca el idioma del documento y sigue los cambios del móvil', async () => {
-    const i18n = createI18n('es')
-    const stop = followDeviceLanguage(i18n)
-    expect(document.documentElement.lang).toBe('es')
-
-    vi.spyOn(navigator, 'languages', 'get').mockReturnValue(['en-US'])
+describe('followLanguage', () => {
+  const changeDevice = (tag: string) => {
+    vi.spyOn(navigator, 'languages', 'get').mockReturnValue([tag])
     window.dispatchEvent(new Event('languagechange'))
+  }
 
+  it('con «automático» marca el documento y sigue los cambios del móvil', async () => {
+    vi.spyOn(navigator, 'languages', 'get').mockReturnValue(['es-ES'])
+    const i18n = createI18n('en')
+
+    const stop = followLanguage(i18n, 'system')
+
+    await expect.poll(() => document.documentElement.lang).toBe('es')
+    changeDevice('en-US')
     await expect.poll(() => document.documentElement.lang).toBe('en')
     expect(i18n.t('nav.year')).toBe('Year')
     stop()
   })
 
-  it('deja de seguirlos al detenerlo', async () => {
+  it('un idioma elegido manda sobre el del móvil', async () => {
+    vi.spyOn(navigator, 'languages', 'get').mockReturnValue(['es-ES'])
     const i18n = createI18n('es')
-    followDeviceLanguage(i18n)()
 
-    vi.spyOn(navigator, 'languages', 'get').mockReturnValue(['en-US'])
-    window.dispatchEvent(new Event('languagechange'))
+    const stop = followLanguage(i18n, 'en')
+
+    await expect.poll(() => document.documentElement.lang).toBe('en')
+    changeDevice('es-ES')
+    await Promise.resolve()
+    expect(i18n.language).toBe('en')
+    stop()
+  })
+
+  it('deja de seguirlo al detenerlo', async () => {
+    vi.spyOn(navigator, 'languages', 'get').mockReturnValue(['es-ES'])
+    const i18n = createI18n('es')
+    followLanguage(i18n, 'system')()
+
+    changeDevice('en-US')
     await Promise.resolve()
 
     expect(i18n.language).toBe('es')

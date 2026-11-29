@@ -1,11 +1,11 @@
 import { useCallback, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { TaskPage } from '../features/tasks/TaskPage'
 import { BottomNav } from '../ui/design/BottomNav'
 import type { Navigation, SectionId } from './navigation'
 import { closePages, goBack, goTo, openPage, START } from './navigation'
 import type { Navigator } from './navigator'
 import { NavigatorContext } from './navigator'
+import { PageView } from './PageView'
 import { SaveBanner } from './SaveBanner'
 import { SECTIONS } from './sections'
 import styles from './Shell.module.css'
@@ -54,7 +54,7 @@ export function Shell() {
       {page ? (
         // La clave hace que cada página empiece arriba del todo y sin datos de la anterior.
         <main key={JSON.stringify(page)} className={styles.page}>
-          <TaskPage page={page} />
+          <PageView page={page} />
         </main>
       ) : (
         SECTIONS.filter(({ id }) => id === navigation.section).map(({ id, Screen }) => (

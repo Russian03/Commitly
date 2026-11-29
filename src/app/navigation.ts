@@ -8,6 +8,8 @@ export type Page =
   /** `preset` es `null` al crear una meta propia. */
   | { readonly kind: 'create'; readonly preset: PresetId | null }
   | { readonly kind: 'edit'; readonly id: GoalId }
+  | { readonly kind: 'privacy' }
+  | { readonly kind: 'licenses' }
 
 export interface Navigation {
   readonly section: SectionId

@@ -43,7 +43,7 @@ export default defineConfig(
     },
   },
   {
-    files: ['*.{js,ts}', 'scripts/**/*.{js,mjs}'],
+    files: ['*.{js,ts}', 'scripts/**/*.{js,mjs,ts}'],
     languageOptions: { globals: globals.node },
   },
   prettier,

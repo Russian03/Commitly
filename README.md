@@ -30,7 +30,8 @@ pnpm test:e2e      # end-to-end tests (first: pnpm exec playwright install chrom
 pnpm android:apk   # debug APK in android/app/build/outputs/apk/debug/
 ```
 
-The app requests no Android permissions, not even Internet access.
+The app requests no Android permissions, not even Internet access. See
+[Privacy](docs/PRIVACY.md).
 
 ## License
 

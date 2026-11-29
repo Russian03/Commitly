@@ -30,7 +30,8 @@ pnpm test:e2e      # pruebas de extremo a extremo (antes: pnpm exec playwright i
 pnpm android:apk   # APK de depuración en android/app/build/outputs/apk/debug/
 ```
 
-La app no pide ningún permiso de Android, ni siquiera acceso a Internet.
+La app no pide ningún permiso de Android, ni siquiera acceso a Internet. Ver
+[Privacidad](docs/PRIVACIDAD.md).
 
 ## Licencia
 

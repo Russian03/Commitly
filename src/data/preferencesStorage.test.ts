@@ -17,6 +17,16 @@ describe('preferencesStorage', () => {
     expect(await preferencesStorage.get('commitly.data')).toBe('{"a":1}')
   })
 
+  it('borra una clave sin tocar las demás', async () => {
+    await preferencesStorage.set('commitly.data', 'a')
+    await preferencesStorage.set('commitly.settings', 'b')
+
+    await preferencesStorage.remove('commitly.data')
+
+    expect(await preferencesStorage.get('commitly.data')).toBeNull()
+    expect(await preferencesStorage.get('commitly.settings')).toBe('b')
+  })
+
   it('conserva un texto vacío', async () => {
     await preferencesStorage.set('commitly.data', '')
 

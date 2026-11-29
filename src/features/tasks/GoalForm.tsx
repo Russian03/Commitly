@@ -1,14 +1,11 @@
-import { ArrowLeftIcon } from '@phosphor-icons/react/ArrowLeft'
 import type { ReactNode, SyntheticEvent } from 'react'
 import { useId, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useNavigator } from '../../app/navigator'
+import { PageScreen } from '../../app/PageScreen'
 import type { Weekday } from '../../domain/date'
 import type { GoalContent, GoalDraft, GoalError } from '../../domain/goal'
 import { Button } from '../../ui/design/Button'
-import { IconButton } from '../../ui/design/IconButton'
-import { Screen } from '../../ui/design/Screen'
-import { ScreenTitle } from '../../ui/design/Titles'
 import styles from './GoalForm.module.css'
 import { goalName } from './goalText'
 import { illustrationFor } from './illustrations'
@@ -48,10 +45,7 @@ export function GoalForm({ heading, submitLabel, content, onSubmit, children, ..
   }
 
   return (
-    <Screen
-      action={<IconButton label={t('form.back')} icon={ArrowLeftIcon} onClick={navigator.back} />}
-    >
-      <ScreenTitle focusOnMount>{heading}</ScreenTitle>
+    <PageScreen title={heading}>
       <form className={styles.form} onSubmit={submit} noValidate>
         <div className={styles.art}>
           <img src={illustrationFor(content)} alt="" />
@@ -91,6 +85,6 @@ export function GoalForm({ heading, submitLabel, content, onSubmit, children, ..
         <Button type="submit">{submitLabel}</Button>
       </form>
       {children}
-    </Screen>
+    </PageScreen>
   )
 }

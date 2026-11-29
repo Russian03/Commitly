@@ -5,7 +5,7 @@
  */
 import type { MouseEvent, ReactNode } from 'react'
 import { useEffect, useRef } from 'react'
-import { prefersReducedMotion } from '../motion'
+import { useReducedMotion } from '../motion'
 import styles from './ClickSpark.module.css'
 
 const COUNT = 8
@@ -71,6 +71,7 @@ interface Props {
 
 export function ClickSpark({ active, children }: Props) {
   const running = useRef(new Set<() => void>())
+  const reduced = useReducedMotion()
 
   useEffect(() => {
     const bursts = running.current
@@ -81,7 +82,7 @@ export function ClickSpark({ active, children }: Props) {
   }, [])
 
   const spark = (event: MouseEvent<HTMLDivElement>) => {
-    if (!active || prefersReducedMotion()) return
+    if (!active || reduced) return
     const host = event.currentTarget
     const box = host.getBoundingClientRect()
     // Con teclado o lector de pantalla no hay punto de contacto: salen del centro.

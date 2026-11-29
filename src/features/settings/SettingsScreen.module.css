@@ -1,0 +1,38 @@
+.group {
+  display: grid;
+  gap: var(--space-grid);
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.hint {
+  margin-top: 10px;
+  color: var(--color-muted);
+  font-size: 14px;
+  line-height: 1.4;
+}
+
+.group > .hint {
+  margin-top: 0;
+}
+
+.result {
+  composes: hint;
+  margin-top: 0;
+  text-align: center;
+}
+
+/* Vacío no ocupa hueco. */
+.result:empty {
+  position: absolute;
+}
+
+.error {
+  color: var(--color-danger);
+  font-size: 14px;
+  text-align: center;
+}
+
+.version {
+  composes: hint;
+  text-align: center;
+}
