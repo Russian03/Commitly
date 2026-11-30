@@ -7,6 +7,7 @@
   padding: 0;
   border: 0;
   background: none;
+  color: var(--icon-button-ink, inherit);
   cursor: pointer;
   place-items: center;
   user-select: none;
@@ -16,7 +17,7 @@
   position: absolute;
   inset: 3px;
   border-radius: 50%;
-  background: var(--color-surface);
+  background: var(--icon-button-fill, var(--color-surface));
   content: '';
   transition: transform 120ms ease-out;
 }
