@@ -1,8 +1,40 @@
+/* Va fuera de la zona que se desplaza: no se mueve nunca. */
 .header {
   display: flex;
-  min-height: 48px;
+  min-height: var(--header-height);
+  flex: none;
   align-items: center;
   justify-content: space-between;
+  padding: var(--header-gap) var(--space-screen) 0;
+}
+
+.body {
+  min-height: 0;
+  flex: 1;
+  padding: 0 var(--space-screen) var(--screen-bottom, 24px);
+  overflow: hidden auto;
+}
+
+/* El marco por dentro: por fuera quedaría recortado. */
+.body:focus-visible {
+  outline-offset: -2px;
+}
+
+.fill {
+  composes: body;
+  display: flex;
+  flex-direction: column;
+}
+
+.fill > * {
+  flex-shrink: 0;
+}
+
+/* En móviles bajos se aprovecha parte del margen de abajo. */
+@media (max-height: 640px) {
+  .fill {
+    padding-bottom: 8px;
+  }
 }
 
 /* Compensa los 3 px de zona táctil para que el círculo quede a la distancia del margen. */

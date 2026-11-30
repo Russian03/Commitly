@@ -19,7 +19,7 @@ async function addPreset(page: Page, name: string) {
 
 const expectNoSidewaysScroll = async (page: Page) => {
   const overflow = await page.evaluate(() => {
-    const main = document.querySelector('main')
+    const main = document.querySelector('[data-scroller]')
     return main ? main.scrollWidth - main.clientWidth : -1
   })
   expect(overflow).toBe(0)

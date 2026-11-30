@@ -19,7 +19,7 @@ async function addPreset(page: Page, name: string) {
 
 const expectNoSidewaysScroll = async (page: Page) => {
   const overflow = await page.evaluate(() => {
-    const main = document.querySelector('main')
+    const main = document.querySelector('[data-scroller]')
     return main ? main.scrollWidth - main.clientWidth : -1
   })
   expect(overflow).toBe(0)
@@ -104,9 +104,9 @@ test('al desplazarse, nada pasa por debajo de la barra de estado', async ({ page
     await addPreset(page, name)
   }
 
-  const scroller = page.locator('main')
-  await scroller.evaluate((main) => {
-    main.scrollTo(0, main.scrollHeight)
+  const scroller = page.locator('[data-scroller]')
+  await scroller.evaluate((element) => {
+    element.scrollTo(0, element.scrollHeight)
   })
 
   expect((await scroller.boundingBox())?.y).toBeGreaterThanOrEqual(40)

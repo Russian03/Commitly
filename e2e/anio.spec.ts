@@ -19,7 +19,7 @@ async function addPreset(page: Page, name: string) {
 /** Cuánto sobra por los lados y por abajo; con la cuadrícula entera a la vista no sobra nada. */
 const overflow = (page: Page) =>
   page.evaluate(() => {
-    const main = document.querySelector('main')
+    const main = document.querySelector('[data-scroller]')
     if (!main) return null
     return {
       x: main.scrollWidth - main.clientWidth,
@@ -30,14 +30,16 @@ const overflow = (page: Page) =>
 /** Los cuadros se salen de la pantalla o se pisan con lo que hay debajo. */
 const misplacedDays = (page: Page) =>
   page.evaluate(() => {
-    const main = document.querySelector('main')?.getBoundingClientRect()
-    const legend = document.querySelector('main [data-strip]')?.previousElementSibling
+    const main = document.querySelector('[data-scroller]')?.getBoundingClientRect()
+    const legend = document.querySelector('[data-scroller] [data-strip]')?.previousElementSibling
     if (!main || !legend) return -1
     const floor = legend.getBoundingClientRect().top
-    return [...document.querySelectorAll('main [role="group"] button')].filter((cell) => {
-      const box = cell.getBoundingClientRect()
-      return box.width < 6 || box.left < main.left || box.right > main.right || box.bottom > floor
-    }).length
+    return [...document.querySelectorAll('[data-scroller] [role="group"] button')].filter(
+      (cell) => {
+        const box = cell.getBoundingClientRect()
+        return box.width < 6 || box.left < main.left || box.right > main.right || box.bottom > floor
+      },
+    ).length
   })
 
 for (const [width, height] of [

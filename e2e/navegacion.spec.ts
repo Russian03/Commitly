@@ -39,6 +39,50 @@ for (const { name, heading } of SECTIONS) {
   })
 }
 
+/** Lo que se ve en un punto de la cabecera: nada del contenido puede asomar por encima. */
+const coveredByHeader = (page: Page, x: number, y: number) =>
+  page.evaluate(([left, top]) => document.elementFromPoint(left, top)?.closest('header') !== null, [
+    x,
+    y,
+  ] as const)
+
+for (const { screen, steps } of [
+  { screen: 'Tareas', steps: ['Tareas'] },
+  { screen: 'Ajustes', steps: ['Ajustes'] },
+  { screen: 'Licencias', steps: ['Ajustes', 'Licencias'] },
+]) {
+  test(`${screen}: al desplazarse, la cabecera con el logo no se mueve`, async ({ page }) => {
+    // Una pantalla baja, para que todas tengan que desplazarse.
+    await page.setViewportSize({ width: 393, height: 480 })
+    await page.goto('/')
+    for (const step of steps) {
+      await page.getByRole('button', { name: new RegExp(`^${step}`) }).click()
+    }
+    const logo = page.getByRole('img', { name: 'Commitly' })
+    const before = await logo.boundingBox()
+
+    const scroller = page.locator('[data-scroller]')
+    const scrolled = await scroller.evaluate((element) => {
+      element.scrollTo(0, element.scrollHeight)
+      return element.scrollTop
+    })
+
+    expect(scrolled).toBeGreaterThan(0)
+    // Fuera de lo que se desplaza: ni siquiera el estirón del móvil al llegar al final la mueve.
+    await expect(scroller.locator('header')).toHaveCount(0)
+    expect(await logo.boundingBox()).toEqual(before)
+    // Arriba del todo, junto al logo, en el centro y en la esquina contraria.
+    for (const [x, y] of [
+      [30, 30],
+      [200, 2],
+      [200, 50],
+      [2, 30],
+    ] as const) {
+      expect(await coveredByHeader(page, x, y), `punto ${x},${y}`).toBe(true)
+    }
+  })
+}
+
 test('la barra se anima al cambiar de sección', async ({ page }) => {
   await page.goto('/')
 

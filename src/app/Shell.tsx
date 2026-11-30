@@ -58,8 +58,7 @@ export function Shell() {
         </main>
       ) : (
         SECTIONS.filter(({ id }) => id === navigation.section).map(({ id, Screen }) => (
-          // Enfocable para desplazarla con teclado aunque no tenga botones.
-          <main key={id} className={styles.main} tabIndex={0}>
+          <main key={id} className={styles.main}>
             <Screen />
           </main>
         ))

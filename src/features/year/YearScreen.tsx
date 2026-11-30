@@ -73,51 +73,49 @@ export function YearScreen() {
   }
 
   return (
-    <div className={styles.screen}>
-      <Screen>
-        <div className={styles.heading}>
-          <ScreenTitle>{t('year.title', { year })}</ScreenTitle>
-          {years.length > 1 ? (
-            <div className={styles.years}>
-              <IconButton
-                label={t('year.previous')}
-                icon={CaretLeftIcon}
-                disabled={position === 0}
-                onClick={() => {
-                  show(years[position - 1])
-                }}
-              />
-              <IconButton
-                label={t('year.next')}
-                icon={CaretRightIcon}
-                disabled={position === years.length - 1}
-                onClick={() => {
-                  show(years[position + 1])
-                }}
-              />
-            </div>
-          ) : null}
-        </div>
-        <YearGrid
-          label={t('year.days', { year })}
-          cells={cells}
-          selected={selected}
-          tabStop={tabStop}
-          names={names}
-          onSelect={toggle}
+    <Screen fill>
+      <div className={styles.heading}>
+        <ScreenTitle>{t('year.title', { year })}</ScreenTitle>
+        {years.length > 1 ? (
+          <div className={styles.years}>
+            <IconButton
+              label={t('year.previous')}
+              icon={CaretLeftIcon}
+              disabled={position === 0}
+              onClick={() => {
+                show(years[position - 1])
+              }}
+            />
+            <IconButton
+              label={t('year.next')}
+              icon={CaretRightIcon}
+              disabled={position === years.length - 1}
+              onClick={() => {
+                show(years[position + 1])
+              }}
+            />
+          </div>
+        ) : null}
+      </div>
+      <YearGrid
+        label={t('year.days', { year })}
+        cells={cells}
+        selected={selected}
+        tabStop={tabStop}
+        names={names}
+        onSelect={toggle}
+      />
+      <div className={styles.below}>
+        <ColorLegend
+          ceiling={colorCeiling(todaySummary?.total ?? 0)}
+          caption={scaleCaption(todaySummary, t)}
         />
-        <div className={styles.below}>
-          <ColorLegend
-            ceiling={colorCeiling(todaySummary?.total ?? 0)}
-            caption={scaleCaption(todaySummary, t)}
-          />
-          {selectedCell ? (
-            <DayDetail cell={selectedCell} text={describe(selectedCell)} />
-          ) : (
-            <NoDayDetail />
-          )}
-        </div>
-      </Screen>
-    </div>
+        {selectedCell ? (
+          <DayDetail cell={selectedCell} text={describe(selectedCell)} />
+        ) : (
+          <NoDayDetail />
+        )}
+      </div>
+    </Screen>
   )
 }
