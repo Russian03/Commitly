@@ -5,4 +5,5 @@ import type { KeyValueStorage } from './storage'
 export const preferencesStorage: KeyValueStorage = {
   get: async (key) => (await Preferences.get({ key })).value,
   set: (key, value) => Preferences.set({ key, value }),
+  remove: (key) => Preferences.remove({ key }),
 }

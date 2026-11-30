@@ -1,0 +1,30 @@
+# Privacidad
+
+[🇬🇧 English](PRIVACY.md) · 🇪🇸 Español
+
+## Tus datos
+
+Las metas, el historial y los ajustes se guardan solo en tu dispositivo, en el
+almacenamiento privado de la app. No hay cuentas ni servidores.
+
+## Sin conexión
+
+La app no pide ningún permiso de Android, ni siquiera acceso a Internet. No recoge
+estadísticas, no muestra publicidad y desactiva el envío de métricas del motor web del
+sistema.
+
+## Copias de seguridad
+
+La app pide a Android que no incluya sus datos en las copias de seguridad ni al pasar a
+otro móvil. Las herramientas de copia propias de cada fabricante quedan fuera de su
+control. Si la desinstalas, los datos se pierden.
+
+## Borrar los datos
+
+En **Ajustes**, «Borrar datos» elimina las metas, el historial y las copias de datos
+dañados. El idioma y las animaciones se conservan hasta que desinstales la app.
+
+## Enlaces
+
+«Código en GitHub» abre tu navegador. Esa página está fuera de la app y se rige por la
+privacidad de GitHub.

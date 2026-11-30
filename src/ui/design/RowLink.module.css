@@ -1,0 +1,30 @@
+.link {
+  composes: strip row from './Strip.module.css';
+  border: 0;
+  color: inherit;
+  cursor: pointer;
+  text-align: left;
+  text-decoration: none;
+  user-select: none;
+}
+
+.lead {
+  composes: lead from './Strip.module.css';
+}
+
+.body {
+  composes: body from './Strip.module.css';
+}
+
+.title {
+  composes: title from './Strip.module.css';
+}
+
+.detail {
+  composes: detail from './Strip.module.css';
+}
+
+.trailing {
+  flex: none;
+  color: var(--color-brand);
+}

@@ -30,6 +30,8 @@ export interface AppState {
   readonly updateGoal: (id: GoalId, draft: GoalDraft) => GoalError | null
   readonly removeGoal: (id: GoalId) => GoalError | null
   readonly startOver: () => Promise<void>
+  /** Borra metas e historial. Devuelve si se ha podido. */
+  readonly eraseData: () => Promise<boolean>
   readonly retrySave: () => void
 }
 
@@ -128,6 +130,18 @@ export function createAppStore(repository: Repository, now: () => Date = () => n
           return
         }
         open(data)
+      },
+
+      async eraseData() {
+        if (get().status !== 'ready') return false
+        let data: AppData
+        try {
+          data = await repository.erase()
+        } catch {
+          return false
+        }
+        open(data)
+        return true
       },
 
       retrySave() {

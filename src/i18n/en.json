@@ -87,7 +87,37 @@
   },
   "settings": {
     "title": "Settings",
-    "version": "Version {{version}}"
+    "version": "Version {{version}}",
+    "saveFailed": "The setting could not be saved.",
+    "language": {
+      "title": "Language",
+      "system": "Automatic",
+      "hint": "Automatic uses your phone’s language."
+    },
+    "motion": {
+      "title": "Animations",
+      "label": "Reduce animations",
+      "hint": "Turns off effects and transitions.",
+      "system": "Your phone already asks to reduce them."
+    },
+    "data": {
+      "title": "Data",
+      "hint": "Your goals and history are stored only on this phone.",
+      "erase": "Delete data",
+      "first": "Delete all your goals and history?",
+      "continue": "Continue",
+      "second": "This cannot be undone. Delete everything?",
+      "confirm": "Delete everything",
+      "done": "Data deleted.",
+      "failed": "Could not delete."
+    },
+    "about": {
+      "title": "About",
+      "privacy": "What is stored and where",
+      "licenses": "Third-party software",
+      "source": "Code on GitHub",
+      "sourceHint": "Opens in your browser"
+    }
   },
   "goals": {
     "presets": {
@@ -159,5 +189,32 @@
   "edit": {
     "title": "Edit goals",
     "empty": "You have no goals yet."
+  },
+  "privacy": {
+    "title": "Privacy",
+    "storage": {
+      "title": "Your data",
+      "body": "Goals, history and settings are stored only on this device. There are no accounts or servers."
+    },
+    "network": {
+      "title": "Offline",
+      "body": "The app requests no Android permissions, not even Internet access. It collects no statistics and shows no ads."
+    },
+    "backup": {
+      "title": "Backups",
+      "body": "The app asks Android to leave your data out of backups and device transfers. If you uninstall it, the data is lost."
+    },
+    "erase": {
+      "title": "Deleting it",
+      "body": "In Settings, “Delete data” removes your goals, history and any copies of damaged data. Language and animation settings stay until you uninstall the app."
+    },
+    "links": {
+      "title": "Links",
+      "body": "“Code on GitHub” opens your browser. That page is outside the app and follows GitHub’s privacy terms."
+    }
+  },
+  "licenses": {
+    "title": "Licenses",
+    "intro": "Commitly includes third-party software. Tap each one to read its license."
   }
 }

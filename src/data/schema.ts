@@ -1,13 +1,9 @@
 /** Forma exacta de lo que se guarda. Nada entra en la app sin pasar por aquí. */
-import { z } from 'zod'
 import type { DayKey } from '../domain/date'
 import { parseDayKey, WEEKDAYS } from '../domain/date'
 import type { GoalId } from '../domain/goal'
 import { MAX_GOALS_PER_DAY, normalizeTitle, PRESET_IDS, titleError } from '../domain/goal'
-
-// La política de seguridad de contenido prohíbe evaluar código, y zod lo haría para acelerar.
-// Debe configurarse antes de definir los esquemas.
-z.config({ jitless: true })
+import { z } from './zod'
 
 export const SCHEMA_VERSION = 1
 

@@ -9,3 +9,8 @@
   gap: var(--space-grid);
   grid-template-columns: repeat(2, minmax(0, 1fr));
 }
+
+/* Foco puesto por la app para que se lea la pregunta: no necesita marco. */
+.confirm p:focus {
+  outline: none;
+}

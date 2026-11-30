@@ -40,3 +40,10 @@ button {
   outline: 2px solid var(--color-brand);
   outline-offset: 2px;
 }
+
+/* Reducir las animaciones desde los ajustes hace lo mismo que pedirlo en el móvil. */
+:root[data-motion='reduce'] *,
+:root[data-motion='reduce'] *::before,
+:root[data-motion='reduce'] *::after {
+  transition: none !important;
+}

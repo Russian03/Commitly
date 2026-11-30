@@ -100,7 +100,7 @@ describe('save', () => {
   it('sigue bloqueado si la copia de seguridad falla', async () => {
     const memory = memoryStorage({ [DATA_KEY]: 'roto' })
     const repository = createRepository({
-      get: memory.get,
+      ...memory,
       set: () => Promise.reject(new Error('disco lleno')),
     })
 
@@ -113,8 +113,8 @@ describe('save', () => {
     const memory = memoryStorage()
     let fail = false
     const repository = createRepository({
+      ...memory,
       get: (key) => (fail ? Promise.reject(new Error('sin acceso')) : memory.get(key)),
-      set: memory.set,
     })
     await repository.load()
     fail = true
@@ -136,7 +136,7 @@ describe('save', () => {
     const memory = memoryStorage()
     const pending: (() => void)[] = []
     const repository = createRepository({
-      get: memory.get,
+      ...memory,
       set: (key, value) =>
         new Promise((resolve) => {
           pending.push(() => {
@@ -162,7 +162,7 @@ describe('save', () => {
     const memory = memoryStorage()
     let failures = 1
     const repository = createRepository({
-      get: memory.get,
+      ...memory,
       set: (key, value) => {
         if (failures > 0) {
           failures -= 1
@@ -220,7 +220,7 @@ describe('startOver', () => {
     const memory = memoryStorage({ [DATA_KEY]: 'roto', [BACKUP_1]: 'roto' })
     let fail = true
     const repository = createRepository({
-      get: memory.get,
+      ...memory,
       set: (key, value) =>
         fail ? Promise.reject(new Error('disco lleno')) : memory.set(key, value),
     })
@@ -230,5 +230,65 @@ describe('startOver', () => {
     fail = false
 
     await expect(repository.startOver()).resolves.toEqual(createEmptyData())
+  })
+})
+
+describe('erase', () => {
+  const ready = async (initial: Record<string, string>) => {
+    const storage = memoryStorage(initial)
+    const repository = createRepository(storage)
+    await repository.load()
+    return { storage, repository }
+  }
+
+  it('deja los datos vacíos y quita todas las copias dañadas', async () => {
+    const { storage, repository } = await ready({
+      [DATA_KEY]: encodeDocument(SAMPLE),
+      [BACKUP_1]: 'roto',
+      [BACKUP_2]: 'roto otra vez',
+      'commitly.settings': '{}',
+    })
+
+    await expect(repository.erase()).resolves.toEqual(createEmptyData())
+
+    expect([...storage.entries.keys()].sort()).toEqual([DATA_KEY, 'commitly.settings'])
+    expect(storage.entries.get(DATA_KEY)).toBe(encodeDocument(createEmptyData()))
+  })
+
+  it('va detrás de lo que se estaba guardando', async () => {
+    const { storage, repository } = await ready({})
+
+    const saving = repository.save(SAMPLE)
+    await repository.erase()
+    await saving
+
+    expect(storage.entries.get(DATA_KEY)).toBe(encodeDocument(createEmptyData()))
+  })
+
+  it('se niega sin haber leído bien los datos', async () => {
+    const { storage, repository } = await ready({ [DATA_KEY]: 'roto' })
+
+    await expect(repository.erase()).rejects.toThrow()
+
+    expect(storage.entries.get(DATA_KEY)).toBe('roto')
+  })
+
+  it('si falla lo dice, y se puede reintentar sin dejar copias sueltas', async () => {
+    const memory = memoryStorage({ [BACKUP_1]: 'a', [BACKUP_2]: 'b' })
+    let fail = true
+    const repository = createRepository({
+      ...memory,
+      // La primera copia que se intenta quitar es la última.
+      remove: (key) =>
+        fail && key === BACKUP_1 ? Promise.reject(new Error('ocupado')) : memory.remove(key),
+    })
+    await repository.load()
+
+    await expect(repository.erase()).rejects.toThrow('ocupado')
+    expect([...memory.entries.keys()]).toEqual([BACKUP_1])
+    fail = false
+    await repository.erase()
+
+    expect([...memory.entries.keys()]).toEqual([DATA_KEY])
   })
 })

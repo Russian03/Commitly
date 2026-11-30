@@ -19,6 +19,11 @@
         android:theme="@style/AppTheme"
         android:usesCleartextTraffic="false">
 
+        <!-- El motor web no envía estadísticas de uso. -->
+        <meta-data
+            android:name="android.webkit.WebView.MetricsOptOut"
+            android:value="true" />
+
         <!-- La interfaz está diseñada solo para vertical. -->
         <activity
             android:name=".MainActivity"
