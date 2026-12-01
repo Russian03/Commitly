@@ -2,3 +2,10 @@
 # ejecuta scripts de instalación sin aprobarlo aquí.
 minimumReleaseAge: 4320
 strictDepBuilds: true
+# Excepción temporal: corrección de seguridad de cross-spawn con menos de 3 días. Quitarla a partir del 2026-12-02.
+minimumReleaseAgeExclude:
+  - cross-spawn@7.1.2
+overrides:
+  # Dependencias de @capacitor/cli con avisos de seguridad: se fuerza la versión corregida.
+  tar: ^8.0.0
+  cross-spawn: ^7.1.2
