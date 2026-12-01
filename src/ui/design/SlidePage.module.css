@@ -1,0 +1,18 @@
+/*
+ * Va encima de la pantalla desde la que se abrió. No tiene fondo: su cabecera cae justo sobre la de
+ * debajo y se queda quieta; lo que entra por la derecha es el contenido.
+ */
+.sheet {
+  position: absolute;
+  z-index: 3;
+  display: flex;
+  overflow: hidden;
+  flex-direction: column;
+  inset: var(--safe-top) 0 0;
+}
+
+.sheet [data-scroller] {
+  background: var(--color-bg);
+  /* Solo por el borde que avanza: ni arriba ni abajo. */
+  box-shadow: -16px 0 24px -16px rgb(11 90 47 / 20%);
+}

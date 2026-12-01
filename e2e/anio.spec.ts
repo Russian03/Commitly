@@ -1,9 +1,14 @@
 import type { Page } from '@playwright/test'
 import { expect, test } from '@playwright/test'
-import { expectAccessible } from './accessibility'
+import { animationsDone, expectAccessible } from './accessibility'
 import { watchProblems } from './watch'
 
 test.use({ locale: 'es-ES' })
+
+// Revisar la accesibilidad de 365 botones tarda: sin más margen, con la máquina cargada se agota.
+test.beforeEach(() => {
+  test.slow()
+})
 
 const button = (page: Page, name: string) => page.getByRole('button', { name, exact: true })
 const card = (page: Page, name: string) =>
@@ -19,7 +24,7 @@ async function addPreset(page: Page, name: string) {
 /** Cuánto sobra por los lados y por abajo; con la cuadrícula entera a la vista no sobra nada. */
 const overflow = (page: Page) =>
   page.evaluate(() => {
-    const main = document.querySelector('main')
+    const main = document.querySelector('[data-scroller]')
     if (!main) return null
     return {
       x: main.scrollWidth - main.clientWidth,
@@ -30,14 +35,16 @@ const overflow = (page: Page) =>
 /** Los cuadros se salen de la pantalla o se pisan con lo que hay debajo. */
 const misplacedDays = (page: Page) =>
   page.evaluate(() => {
-    const main = document.querySelector('main')?.getBoundingClientRect()
-    const legend = document.querySelector('main [data-strip]')?.previousElementSibling
+    const main = document.querySelector('[data-scroller]')?.getBoundingClientRect()
+    const legend = document.querySelector('[data-scroller] [data-strip]')?.previousElementSibling
     if (!main || !legend) return -1
     const floor = legend.getBoundingClientRect().top
-    return [...document.querySelectorAll('main [role="group"] button')].filter((cell) => {
-      const box = cell.getBoundingClientRect()
-      return box.width < 6 || box.left < main.left || box.right > main.right || box.bottom > floor
-    }).length
+    return [...document.querySelectorAll('[data-scroller] [role="group"] button')].filter(
+      (cell) => {
+        const box = cell.getBoundingClientRect()
+        return box.width < 6 || box.left < main.left || box.right > main.right || box.bottom > floor
+      },
+    ).length
   })
 
 for (const [width, height] of [
@@ -60,6 +67,7 @@ for (const [width, height] of [
     await button(page, 'Año').click()
 
     await expect(days(page)).toHaveCount(366)
+    await animationsDone(page)
     await expect.poll(() => overflow(page)).toEqual({ x: 0, y: 0 })
     expect(await misplacedDays(page)).toBe(0)
     // Elegir un día no mueve ni encoge la cuadrícula.

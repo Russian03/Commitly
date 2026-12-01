@@ -21,6 +21,12 @@
   --space-screen: 16px;
   --space-grid: 14px;
   --radius-card: 2px;
+  /* Ancho de los botones que no ocupan toda la pantalla. */
+  --compact-width: min(240px, 100%);
+
+  /* La cabecera con el logo: 48 px de alto más el aire que tiene encima. */
+  --header-gap: 8px;
+  --header-height: calc(48px + var(--header-gap));
 
   /* Android inyecta las variables en las WebView que no informan de env(). */
   --safe-top: var(--safe-area-inset-top, env(safe-area-inset-top, 0px));

@@ -82,7 +82,9 @@ export function GoalForm({ heading, submitLabel, content, onSubmit, children, ..
             {t(`form.errors.${error}`)}
           </p>
         ) : null}
-        <Button type="submit">{submitLabel}</Button>
+        <Button type="submit" compact>
+          {submitLabel}
+        </Button>
       </form>
       {children}
     </PageScreen>

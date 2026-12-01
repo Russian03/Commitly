@@ -1,6 +1,6 @@
 /** Las preferencias de la app. Van aparte de los datos y sobreviven a borrarlos. */
-import type { LanguageChoice } from '../i18n/language'
-import { LANGUAGE_CHOICES } from '../i18n/language'
+import type { Language } from '../i18n/language'
+import { DEFAULT_LANGUAGE, LANGUAGES } from '../i18n/language'
 import { serialQueue } from './serialQueue'
 import type { KeyValueStorage } from './storage'
 import { z } from './zod'
@@ -8,17 +8,14 @@ import { z } from './zod'
 export const SETTINGS_KEY = 'commitly.settings'
 
 export interface Settings {
-  readonly language: LanguageChoice
-  /** Además de lo que pida el móvil. */
-  readonly reduceMotion: boolean
+  readonly language: Language
 }
 
-export const DEFAULT_SETTINGS: Settings = { language: 'system', reduceMotion: false }
+export const DEFAULT_SETTINGS: Settings = { language: DEFAULT_LANGUAGE }
 
 // Cada ajuste que no se entienda vuelve a su valor de siempre sin arrastrar a los demás.
 const schema = z.object({
-  language: z.enum(LANGUAGE_CHOICES).catch(DEFAULT_SETTINGS.language),
-  reduceMotion: z.boolean().catch(DEFAULT_SETTINGS.reduceMotion),
+  language: z.enum(LANGUAGES).catch(DEFAULT_SETTINGS.language),
 })
 
 function decode(raw: string): Settings {

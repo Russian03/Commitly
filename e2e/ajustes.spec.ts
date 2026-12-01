@@ -9,7 +9,6 @@ const button = (page: Page, name: string) => page.getByRole('button', { name, ex
 const card = (page: Page, name: string) =>
   page.getByRole('button', { name: new RegExp(`^${name} `) })
 const title = (page: Page) => page.getByRole('heading', { level: 1 })
-const motionSwitch = (page: Page) => page.getByRole('switch', { name: 'Reducir animaciones' })
 
 async function addPreset(page: Page, name: string) {
   await button(page, 'Añadir nueva meta').click()
@@ -19,7 +18,7 @@ async function addPreset(page: Page, name: string) {
 
 const expectNoSidewaysScroll = async (page: Page) => {
   const overflow = await page.evaluate(() => {
-    const main = document.querySelector('main')
+    const main = document.querySelector('[data-scroller]')
     return main ? main.scrollWidth - main.clientWidth : -1
   })
   expect(overflow).toBe(0)
@@ -84,39 +83,39 @@ test('el idioma elegido se conserva al volver a abrir', async ({ page, baseURL }
   expect(problems).toEqual([])
 })
 
-test('reducir las animaciones desde la app quita efectos y transiciones', async ({ page }) => {
+test('las licencias caen poco a poco al desplegarlas y se recogen igual', async ({ page }) => {
   await page.goto('/')
   await button(page, 'Ajustes').click()
+  await page.getByRole('button', { name: /^Licencias / }).click()
+  const toggle = page.getByRole('button', { name: /^React Bits / })
+  /** Pulsa y anota, fotograma a fotograma y desde dentro, el alto de lo desplegado. */
+  const heights = () =>
+    toggle.evaluate(async (element: HTMLElement) => {
+      element.scrollIntoView({ block: 'start' })
+      element.click()
+      const panel = document.getElementById(element.getAttribute('aria-controls') ?? '')
+      const seen: number[] = []
+      const start = performance.now()
+      while (performance.now() - start < 900) {
+        await new Promise(requestAnimationFrame)
+        if (panel && !panel.hidden) seen.push(Math.round(panel.getBoundingClientRect().height))
+      }
+      return { seen, hidden: panel?.hidden }
+    })
 
-  await motionSwitch(page).click()
+  const opening = await heights()
 
-  await expect(motionSwitch(page)).toHaveAttribute('aria-checked', 'true')
-  await expectAccessible(page)
-  await page.reload()
-  await addPreset(page, 'Leer 30 min')
-  await expect(page.locator('main [data-title]').first()).toBeVisible()
-  await card(page, 'Leer 30 min').click()
-  // Ni chispas ni transiciones.
-  await expect(page.locator('canvas')).toHaveCount(0)
-  await expect(button(page, 'Hoy')).toHaveCSS('transition-duration', '0s')
+  // Empieza casi sin alto y crece: no aparece de golpe.
+  expect(opening.seen[0]).toBeLessThan(40)
+  expect(new Set(opening.seen).size).toBeGreaterThan(4)
+  expect(opening.seen.at(-1)).toBeGreaterThan(200)
+  await expect(page.getByText('Commons Clause Restriction')).toBeVisible()
 
-  // La barra cambia de golpe: ningún botón pasa por posiciones intermedias.
-  const moved = await page.evaluate(async () => {
-    document.querySelector<HTMLButtonElement>('nav button[aria-label="Hoy"]')?.click()
-    let seen = false
-    for (let frame = 0; frame < 20; frame += 1) {
-      await new Promise(requestAnimationFrame)
-      if (frame < 2) continue
-      seen ||= [...document.querySelectorAll('nav li')].some(
-        (item) => getComputedStyle(item).transform !== 'none',
-      )
-    }
-    return seen
-  })
+  const closing = await heights()
 
-  expect(moved).toBe(false)
-  await expect(page.getByRole('heading', { name: 'Día perfecto', exact: true })).toBeVisible()
-  await expect(page.getByTestId('celebration')).toHaveCount(0)
+  expect(new Set(closing.seen).size).toBeGreaterThan(4)
+  expect(closing.hidden).toBe(true)
+  await expect(page.getByText('Commons Clause Restriction')).toHaveCount(0)
 })
 
 test('borrar los datos deja la app vacía también al volver a abrir', async ({ page }) => {

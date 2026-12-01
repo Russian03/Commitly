@@ -5,6 +5,7 @@ import { IconButton } from '../ui/design/IconButton'
 import { Screen } from '../ui/design/Screen'
 import { ScreenTitle } from '../ui/design/Titles'
 import { useNavigator } from './navigator'
+import styles from './PageScreen.module.css'
 
 interface Props {
   readonly title: string
@@ -17,10 +18,11 @@ export function PageScreen({ title, children }: Props) {
   const navigator = useNavigator()
 
   return (
-    <Screen
-      action={<IconButton label={t('form.back')} icon={ArrowLeftIcon} onClick={navigator.back} />}
-    >
-      <ScreenTitle focusOnMount>{title}</ScreenTitle>
+    <Screen>
+      <div className={styles.heading}>
+        <IconButton bare label={t('form.back')} icon={ArrowLeftIcon} onClick={navigator.back} />
+        <ScreenTitle focusOnMount>{title}</ScreenTitle>
+      </div>
       {children}
     </Screen>
   )

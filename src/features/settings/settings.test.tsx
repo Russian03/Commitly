@@ -6,15 +6,13 @@ import { encodeDocument } from '../../data/document'
 import { DATA_KEY } from '../../data/repository'
 import { SETTINGS_KEY } from '../../data/settings'
 import { memoryStorage, SAMPLE } from '../../data/testing'
-import { preset } from '../../domain/testing'
 import { system } from '../../test/platform'
 import { renderApp } from '../../test/render'
 
 vi.mock('../../platform/lifecycle', async () => (await import('../../test/platform')).lifecycleMock)
 
 afterEach(() => {
-  vi.unstubAllGlobals()
-  delete document.documentElement.dataset.motion
+  vi.restoreAllMocks()
 })
 
 type Options = Parameters<typeof renderApp>[0]
@@ -24,7 +22,6 @@ const goTo = (name: string) =>
   userEvent.click(within(screen.getByRole('navigation')).getByRole('button', { name }))
 const title = () => screen.getByRole('heading', { level: 1 })
 const radio = (name: string) => screen.getByRole('radio', { name })
-const motionSwitch = () => screen.getByRole('switch', { name: 'Reducir animaciones' })
 const buttonsNear = (text: string) =>
   within(screen.getByRole('group', { name: text }))
     .getAllByRole('button')
@@ -40,13 +37,13 @@ async function openSettings(options: Options = {}) {
 const settle = () => act(() => new Promise<void>((resolve) => setTimeout(resolve)))
 
 describe('ajustes', () => {
-  it('agrupa idioma, animaciones, datos y acerca de, con la versión', async () => {
+  it('agrupa idioma, datos y acerca de, con la versión', async () => {
     await openSettings()
 
     expect(title()).toHaveTextContent('Ajustes')
     expect(
       screen.getAllByRole('heading', { level: 2 }).map((heading) => heading.textContent),
-    ).toEqual(['Idioma', 'Animaciones', 'Datos', 'Acerca de'])
+    ).toEqual(['Idioma', 'Datos', 'Acerca de'])
     expect(screen.getByText(`Versión ${pkg.version}`)).toBeInTheDocument()
   })
 
@@ -62,11 +59,14 @@ describe('ajustes', () => {
 })
 
 describe('idioma', () => {
-  it('de entrada sigue al móvil', async () => {
+  it('de entrada es el español, tenga el idioma que tenga el móvil', async () => {
+    vi.spyOn(navigator, 'languages', 'get').mockReturnValue(['en-US'])
+
     await openSettings()
 
-    expect(radio('Automático')).toBeChecked()
-    expect(radio('Español')).not.toBeChecked()
+    expect(screen.getAllByRole('radio')).toHaveLength(2)
+    expect(radio('Español')).toBeChecked()
+    expect(document.documentElement.lang).toBe('es')
   })
 
   it('al elegir otro cambia toda la app y se guarda', async () => {
@@ -79,14 +79,14 @@ describe('idioma', () => {
     expect(document.documentElement.lang).toBe('en')
     expect(storage.entries.get(SETTINGS_KEY)).toContain('"en"')
 
-    await userEvent.click(radio('Automatic'))
+    await userEvent.click(radio('Español'))
     expect(title()).toHaveTextContent('Ajustes')
   })
 
   it('se conserva al volver a abrir la app', async () => {
     const storage = memoryStorage({ [SETTINGS_KEY]: '{"language":"en"}' })
 
-    await renderApp({ language: 'es', storage })
+    await renderApp({ storage })
 
     expect(title()).toHaveAccessibleName('Your perfect day!')
   })
@@ -96,56 +96,6 @@ describe('idioma', () => {
 
     expect(screen.getByText('Español')).toHaveAttribute('lang', 'es')
     expect(screen.getByText('English')).toHaveAttribute('lang', 'en')
-  })
-})
-
-describe('animaciones', () => {
-  it('se pueden reducir desde la app', async () => {
-    const { storage } = await openSettings()
-    expect(motionSwitch()).toHaveAttribute('aria-checked', 'false')
-
-    await userEvent.click(motionSwitch())
-
-    expect(motionSwitch()).toHaveAttribute('aria-checked', 'true')
-    expect(document.documentElement.dataset.motion).toBe('reduce')
-    expect(storage.entries.get(SETTINGS_KEY)).toContain('"reduceMotion":true')
-
-    await userEvent.click(motionSwitch())
-    expect(document.documentElement.dataset.motion).toBeUndefined()
-  })
-
-  it('con ellas reducidas no hay celebración', async () => {
-    const app = await openSettings()
-    await userEvent.click(motionSwitch())
-    act(() => {
-      const { addGoal, toggle } = app.store.getState()
-      addGoal(preset('read'))
-      for (const goal of app.store.getState().data.goals) toggle(goal.id)
-    })
-
-    await goTo('Hoy')
-
-    expect(screen.getByRole('heading', { name: 'Día perfecto' })).toBeInTheDocument()
-    expect(screen.queryByTestId('celebration')).not.toBeInTheDocument()
-  })
-
-  it('avisa si el móvil ya pide reducirlas', async () => {
-    vi.stubGlobal('matchMedia', (query: string) => ({
-      matches: query.includes('reduce'),
-      addEventListener: vi.fn(),
-      removeEventListener: vi.fn(),
-      addListener: vi.fn(),
-      removeListener: vi.fn(),
-    }))
-    await openSettings()
-
-    expect(motionSwitch()).toHaveAccessibleDescription('El móvil ya pide reducirlas.')
-  })
-
-  it('si no, explica qué hace', async () => {
-    await openSettings()
-
-    expect(motionSwitch()).toHaveAccessibleDescription('Quita los efectos y las transiciones.')
   })
 
   it('avisa si el ajuste no se guarda', async () => {
@@ -158,10 +108,10 @@ describe('animaciones', () => {
       },
     })
 
-    await userEvent.click(motionSwitch())
+    await userEvent.click(radio('English'))
     await settle()
 
-    expect(screen.getByRole('alert')).toHaveTextContent('No se ha podido guardar el ajuste.')
+    expect(screen.getByRole('alert')).toHaveTextContent('The setting could not be saved.')
   })
 })
 

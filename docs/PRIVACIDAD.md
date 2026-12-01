@@ -22,7 +22,7 @@ control. Si la desinstalas, los datos se pierden.
 ## Borrar los datos
 
 En **Ajustes**, «Borrar datos» elimina las metas, el historial y las copias de datos
-dañados. El idioma y las animaciones se conservan hasta que desinstales la app.
+dañados. El idioma se conserva hasta que desinstales la app.
 
 ## Enlaces
 

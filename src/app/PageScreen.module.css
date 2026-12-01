@@ -1,0 +1,15 @@
+/* La flecha va delante del título, con su icono alineado con el margen de la pantalla. */
+.heading {
+  display: flex;
+  align-items: center;
+  margin: 22px 0 14px -11px;
+  gap: 2px;
+}
+
+.heading > h1 {
+  margin: 0;
+}
+
+.heading > button {
+  flex: none;
+}

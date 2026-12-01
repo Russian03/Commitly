@@ -1,6 +1,7 @@
 import * as m from 'motion/react-m'
 import type { ColorLevel } from '../../domain/level'
-import { useReducedMotion } from '../../ui/motion'
+import { AWARD } from '../../ui/design/awardShape'
+import { prefersReducedMotion } from '../../ui/motion'
 import styles from './Medal.module.css'
 import { ringSeconds, STEP_SECONDS } from './ringTiming'
 
@@ -11,6 +12,10 @@ const RING_WIDTH = 10
 const GAP = (RING_WIDTH + 6) / RING_RADIUS
 /** El anillo arranca abajo, así que los primeros tramos son los de la izquierda. */
 const START = Math.PI
+
+/** El galardón, dibujado en 24 × 24, centrado dentro del anillo. */
+const SCALE = 6.4
+const PLACE = `translate(${CENTER - 12 * SCALE} ${CENTER - 11.5 * SCALE}) scale(${SCALE})`
 
 /** El punto del anillo a `angle` radianes desde arriba, en el sentido del reloj. */
 function point(angle: number): string {
@@ -45,7 +50,7 @@ interface RingProps {
  * no cuáles.
  */
 function Ring({ done, total }: RingProps) {
-  const animate = !useReducedMotion()
+  const animate = !prefersReducedMotion()
 
   return (
     <>
@@ -90,23 +95,19 @@ export function Medal({ level, perfect, done, total }: Props) {
           animate={perfect ? { scale: [1, 1.18, 1], rotate: [0, -10, 0] } : {}}
           transition={{ delay: ringSeconds(done), duration: 0.5 }}
         >
-          <g className={styles.drawing}>
-            <path className={styles.face} d="M76 44 H100 L124 94 L100 104 Z" />
-            <path className={styles.face} d="M144 44 H120 L96 94 L120 104 Z" />
-            <circle className={styles.face} cx="110" cy="125" r="44" />
-            <circle className={styles.rim} cx="110" cy="125" r="34" />
+          {/* El mismo galardón de la barra, en grande. */}
+          <g className={styles.drawing} transform={PLACE}>
+            {AWARD.ribbons.map((d) => (
+              <path key={d} className={styles.face} d={`${d} Z`} />
+            ))}
+            <circle className={styles.face} {...AWARD.disc} />
+            <path className={styles.star} d={AWARD.star} />
           </g>
-          {/* El símbolo del logo. */}
-          <path
-            className={styles.mark}
-            transform="translate(91.7 106) scale(0.95)"
-            d="M20 0 H30 A8.5 8.5 0 0 1 30 17 H22 A3 3 0 0 0 22 23 H30 A8.5 8.5 0 0 1 30 40 H20 A20 20 0 0 1 20 0 Z"
-          />
         </m.g>
         {perfect ? (
           <g className={styles.sparkle}>
-            <path d="M160 70 Q162.3 79.7 172 82 Q162.3 84.3 160 94 Q157.7 84.3 148 82 Q157.7 79.7 160 70 Z" />
-            <path d="M56 142 Q57.5 148.5 64 150 Q57.5 151.5 56 158 Q54.5 151.5 48 150 Q54.5 148.5 56 142 Z" />
+            <path d="M164 56 Q166.3 65.7 176 68 Q166.3 70.3 164 80 Q161.7 70.3 152 68 Q161.7 65.7 164 56 Z" />
+            <path d="M52 78 Q53.5 84.5 60 86 Q53.5 87.5 52 94 Q50.5 87.5 44 86 Q50.5 84.5 52 78 Z" />
           </g>
         ) : null}
       </svg>

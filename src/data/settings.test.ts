@@ -6,33 +6,27 @@ const load = (raw?: string) =>
   createSettingsRepository(memoryStorage(raw === undefined ? {} : { [SETTINGS_KEY]: raw })).load()
 
 describe('ajustes guardados', () => {
-  it('sin nada guardado sigue al móvil', async () => {
-    expect(await load()).toEqual({ language: 'system', reduceMotion: false })
-    expect(DEFAULT_SETTINGS).toEqual({ language: 'system', reduceMotion: false })
+  it('sin nada guardado es el español', async () => {
+    expect(await load()).toEqual({ language: 'es' })
+    expect(DEFAULT_SETTINGS).toEqual({ language: 'es' })
   })
 
   it('devuelve lo guardado', async () => {
     const storage = memoryStorage()
-    await createSettingsRepository(storage).save({ language: 'en', reduceMotion: true })
+    await createSettingsRepository(storage).save({ language: 'en' })
 
-    expect(await createSettingsRepository(storage).load()).toEqual({
-      language: 'en',
-      reduceMotion: true,
-    })
+    expect(await createSettingsRepository(storage).load()).toEqual({ language: 'en' })
   })
 
   it.each(['roto', '[]', '"es"', 'null'])('ignora un documento sin sentido: %s', async (raw) => {
     expect(await load(raw)).toEqual(DEFAULT_SETTINGS)
   })
 
-  it('conserva lo que sí entiende', async () => {
-    expect(await load('{"language":"fr","reduceMotion":true,"nuevo":1}')).toEqual({
-      language: 'system',
-      reduceMotion: true,
-    })
-    expect(await load('{"language":"es","reduceMotion":"sí"}')).toEqual({
-      language: 'es',
-      reduceMotion: false,
+  // «system» y «reduceMotion» los guardaban versiones anteriores.
+  it('conserva lo que sí entiende y olvida lo que ya no existe', async () => {
+    expect(await load('{"language":"system","reduceMotion":true}')).toEqual({ language: 'es' })
+    expect(await load('{"language":"en","reduceMotion":true,"nuevo":1}')).toEqual({
+      language: 'en',
     })
   })
 
@@ -53,8 +47,8 @@ describe('ajustes guardados', () => {
       },
     })
 
-    const first = repository.save({ language: 'es', reduceMotion: false })
-    const second = repository.save({ language: 'en', reduceMotion: false })
+    const first = repository.save({ language: 'es' })
+    const second = repository.save({ language: 'en' })
     await Promise.resolve()
     release()
     await Promise.all([first, second])

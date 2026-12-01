@@ -90,15 +90,7 @@
     "version": "Version {{version}}",
     "saveFailed": "The setting could not be saved.",
     "language": {
-      "title": "Language",
-      "system": "Automatic",
-      "hint": "Automatic uses your phone’s language."
-    },
-    "motion": {
-      "title": "Animations",
-      "label": "Reduce animations",
-      "hint": "Turns off effects and transitions.",
-      "system": "Your phone already asks to reduce them."
+      "title": "Language"
     },
     "data": {
       "title": "Data",
@@ -158,9 +150,11 @@
     "add": "Add",
     "save": "Save",
     "back": "Back",
-    "remove": "Remove goal",
-    "removeQuestion": "Remove it? It stops counting from today.",
-    "removeConfirm": "Remove",
+    "remove": "Hold to delete",
+    "removeHint": "It stops counting from today.",
+    "removeQuestion": "Delete it? It stops counting from today.",
+    "removeConfirm": "Delete",
+    "removed": "Deleted",
     "cancel": "Cancel",
     "errors": {
       "title-empty": "Enter a name.",
@@ -206,7 +200,7 @@
     },
     "erase": {
       "title": "Deleting it",
-      "body": "In Settings, “Delete data” removes your goals, history and any copies of damaged data. Language and animation settings stay until you uninstall the app."
+      "body": "In Settings, “Delete data” removes your goals, history and any copies of damaged data. Your language is kept until you uninstall the app."
     },
     "links": {
       "title": "Links",

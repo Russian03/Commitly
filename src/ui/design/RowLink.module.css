@@ -1,5 +1,9 @@
 .link {
   composes: strip row from './Strip.module.css';
+  composes: press from './press.module.css';
+
+  --press-scale: 0.96;
+
   border: 0;
   color: inherit;
   cursor: pointer;

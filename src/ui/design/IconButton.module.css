@@ -7,6 +7,7 @@
   padding: 0;
   border: 0;
   background: none;
+  color: var(--icon-button-ink, inherit);
   cursor: pointer;
   place-items: center;
   user-select: none;
@@ -16,13 +17,18 @@
   position: absolute;
   inset: 3px;
   border-radius: 50%;
-  background: var(--color-surface);
+  background: var(--icon-button-fill, var(--color-surface));
   content: '';
-  transition: transform 120ms ease-out;
+  transition:
+    transform 280ms cubic-bezier(0.34, 1.7, 0.64, 1),
+    background-color 240ms ease-out;
 }
 
-.button:active::before {
-  transform: scale(0.9);
+/* Al pulsar, el círculo y el icono encogen y el color cambia al instante. */
+.button:active:not(:disabled)::before {
+  background: var(--icon-button-press, var(--color-level-1));
+  transform: scale(0.84);
+  transition: none;
 }
 
 .button:disabled {
@@ -35,10 +41,38 @@
 
 .button svg {
   position: relative;
+  transition: transform 280ms cubic-bezier(0.34, 1.7, 0.64, 1);
+}
+
+.button:active:not(:disabled) svg {
+  transform: scale(0.84);
+  transition: none;
+}
+
+.bare {
+  composes: button;
+}
+
+.bare::before {
+  content: none;
+}
+
+.bare:active {
+  color: var(--color-brand);
+}
+
+.bare:active svg {
+  transform: scale(0.7);
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .button::before {
+  .button::before,
+  .button svg {
     transition: none;
+  }
+
+  .button:active:not(:disabled)::before,
+  .button:active:not(:disabled) svg {
+    transform: none;
   }
 }

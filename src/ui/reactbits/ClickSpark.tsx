@@ -5,7 +5,7 @@
  */
 import type { MouseEvent, ReactNode } from 'react'
 import { useEffect, useRef } from 'react'
-import { useReducedMotion } from '../motion'
+import { prefersReducedMotion } from '../motion'
 import styles from './ClickSpark.module.css'
 
 const COUNT = 8
@@ -71,7 +71,7 @@ interface Props {
 
 export function ClickSpark({ active, children }: Props) {
   const running = useRef(new Set<() => void>())
-  const reduced = useReducedMotion()
+  const reduced = prefersReducedMotion()
 
   useEffect(() => {
     const bursts = running.current

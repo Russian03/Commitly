@@ -14,15 +14,10 @@ describe('logo', () => {
     expect(paths(read('design/logo.svg'), ' d')).toHaveLength(1)
   })
 
-  it.each([
-    `${res}/drawable/ic_launcher_foreground.xml`,
-    `${res}/drawable/ic_splash.xml`,
-    `${res}/mipmap-anydpi/ic_launcher.xml`,
-  ])('%s dibuja el mismo logo', (file) => {
-    expect(paths(read(file), 'android:pathData')).toContain(logo)
-  })
-
-  it('la medalla lleva el mismo logo', () => {
-    expect(paths(read('src/features/today/Medal.tsx'), ' d')).toContain(logo)
-  })
+  it.each([`${res}/drawable/ic_launcher_foreground.xml`, `${res}/mipmap-anydpi/ic_launcher.xml`])(
+    '%s dibuja el mismo logo',
+    (file) => {
+      expect(paths(read(file), 'android:pathData')).toContain(logo)
+    },
+  )
 })

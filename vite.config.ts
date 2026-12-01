@@ -3,6 +3,7 @@ import type { Plugin } from 'vite'
 import { defineConfig } from 'vitest/config'
 import pkg from './package.json' with { type: 'json' }
 import { licensesPlugin } from './scripts/licenses.ts'
+import { splashPlugin } from './scripts/splash.ts'
 
 /** La app solo carga lo que lleva dentro: nada de red, ni scripts en línea, ni contenido remoto. */
 const CONTENT_SECURITY_POLICY = [
@@ -34,7 +35,7 @@ function contentSecurityPolicy(): Plugin {
 }
 
 export default defineConfig({
-  plugins: [react(), contentSecurityPolicy(), licensesPlugin()],
+  plugins: [react(), contentSecurityPolicy(), licensesPlugin(), splashPlugin()],
   define: {
     __APP_VERSION__: JSON.stringify(pkg.version),
   },
@@ -48,6 +49,9 @@ export default defineConfig({
     environment: 'jsdom',
     include: ['src/**/*.test.{ts,tsx}', 'tests/**/*.test.ts'],
     setupFiles: ['src/test/setup.ts'],
+    // Solo es un tope contra pruebas colgadas: con la máquina cargada, las de la cuadrícula del año
+    // (365 botones) pueden pasar de los 5 s por defecto sin que nada falle.
+    testTimeout: 15_000,
     coverage: {
       provider: 'v8',
       include: ['src/**/*.{ts,tsx}'],

@@ -5,12 +5,38 @@
   flex: 1 0 140px;
 }
 
+/*
+ * Al entrar, los cuadros aparecen en ola, desde arriba a la izquierda hasta abajo a la derecha. La
+ * hace una sola máscara que barre la cuadrícula: animar 365 cuadros por separado iba a tirones.
+ * La caja sobresale 8 px (compensados por dentro) para que la máscara no recorte el cuadro elegido.
+ */
 .grid {
   position: absolute;
   display: grid;
+  padding: 8px;
   align-content: center;
   justify-content: center;
-  inset: 0;
+  animation: wave 1300ms cubic-bezier(0.35, 0, 0.65, 1) backwards;
+  inset: -8px;
+  -webkit-mask-image: linear-gradient(135deg, #000 0 42%, transparent 52%);
+  -webkit-mask-size: 300% 300%;
+  pointer-events: none;
+}
+
+@keyframes wave {
+  from {
+    -webkit-mask-position: 100% 100%;
+  }
+
+  to {
+    -webkit-mask-position: 0 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .grid {
+    animation: none;
+  }
 }
 
 .cell {
@@ -18,6 +44,7 @@
   padding: 0;
   border: 0;
   cursor: pointer;
+  pointer-events: auto;
 }
 
 .cell[data-timing='today'] {

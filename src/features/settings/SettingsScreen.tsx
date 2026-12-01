@@ -5,7 +5,6 @@ import { ScreenTitle, Section } from '../../ui/design/Titles'
 import { About } from './About'
 import { EraseData } from './EraseData'
 import { LanguageSetting } from './LanguageSetting'
-import { MotionSetting } from './MotionSetting'
 import styles from './SettingsScreen.module.css'
 
 export function SettingsScreen() {
@@ -22,9 +21,6 @@ export function SettingsScreen() {
       ) : null}
       <Section title={t('settings.language.title')}>
         <LanguageSetting />
-      </Section>
-      <Section title={t('settings.motion.title')}>
-        <MotionSetting />
       </Section>
       <Section title={t('settings.data.title')}>
         <EraseData />

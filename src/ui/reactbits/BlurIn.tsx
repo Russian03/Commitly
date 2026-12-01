@@ -5,7 +5,7 @@
  */
 import * as m from 'motion/react-m'
 import type { ReactNode } from 'react'
-import { useReducedMotion } from '../motion'
+import { prefersReducedMotion } from '../motion'
 import styles from './BlurIn.module.css'
 
 interface Props {
@@ -16,7 +16,7 @@ interface Props {
 }
 
 export function BlurIn({ play, order, children }: Props) {
-  const reduced = useReducedMotion()
+  const reduced = prefersReducedMotion()
   const animate = play && !reduced
 
   return (

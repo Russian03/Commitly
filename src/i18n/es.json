@@ -90,15 +90,7 @@
     "version": "Versión {{version}}",
     "saveFailed": "No se ha podido guardar el ajuste.",
     "language": {
-      "title": "Idioma",
-      "system": "Automático",
-      "hint": "Automático usa el idioma del móvil."
-    },
-    "motion": {
-      "title": "Animaciones",
-      "label": "Reducir animaciones",
-      "hint": "Quita los efectos y las transiciones.",
-      "system": "El móvil ya pide reducirlas."
+      "title": "Idioma"
     },
     "data": {
       "title": "Datos",
@@ -158,9 +150,11 @@
     "add": "Añadir",
     "save": "Guardar",
     "back": "Volver",
-    "remove": "Quitar meta",
-    "removeQuestion": "¿Quitarla? Dejará de contar desde hoy.",
-    "removeConfirm": "Quitar",
+    "remove": "Mantener para eliminar",
+    "removeHint": "Dejará de contar desde hoy.",
+    "removeQuestion": "¿Eliminarla? Dejará de contar desde hoy.",
+    "removeConfirm": "Eliminar",
+    "removed": "Eliminado",
     "cancel": "Cancelar",
     "errors": {
       "title-empty": "Escribe un nombre.",
@@ -206,7 +200,7 @@
     },
     "erase": {
       "title": "Borrarlos",
-      "body": "En Ajustes, «Borrar datos» elimina las metas, el historial y las copias de datos dañados. El idioma y las animaciones se conservan hasta que desinstales la app."
+      "body": "En Ajustes, «Borrar datos» elimina las metas, el historial y las copias de datos dañados. El idioma se conserva hasta que desinstales la app."
     },
     "links": {
       "title": "Enlaces",
