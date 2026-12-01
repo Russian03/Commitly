@@ -1,12 +1,13 @@
-import type { Icon } from '@phosphor-icons/react'
+import type { ComponentType } from 'react'
 import styles from './BottomNav.module.css'
 import { IconButton } from './IconButton'
+import type { GlyphProps } from './icons'
 import { useLiquidSlide } from './useLiquidSlide'
 
 export interface NavItem<Id extends string> {
   readonly id: Id
   readonly label: string
-  readonly icon: Icon
+  readonly icon: ComponentType<GlyphProps>
 }
 
 interface Props<Id extends string> {

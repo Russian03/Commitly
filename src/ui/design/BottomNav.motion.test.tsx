@@ -1,15 +1,13 @@
 import { ListChecksIcon } from '@phosphor-icons/react/ListChecks'
 import { render, screen, waitFor } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { ReducedMotionContext } from '../motion'
+import { askForReducedMotion } from '../../test/motion'
 import { BottomNav } from './BottomNav'
 
 const items = ['uno', 'dos', 'tres'].map((id) => ({ id, label: id, icon: ListChecksIcon }))
 
-const bar = (active: string, reduced = false) => (
-  <ReducedMotionContext value={reduced}>
-    <BottomNav label="Secciones" items={items} active={active} onSelect={vi.fn()} />
-  </ReducedMotionContext>
+const bar = (active: string) => (
+  <BottomNav label="Secciones" items={items} active={active} onSelect={vi.fn()} />
 )
 
 const slots = () => [...document.querySelectorAll('li')]
@@ -31,6 +29,7 @@ beforeEach(() => {
 
 afterEach(() => {
   vi.restoreAllMocks()
+  vi.unstubAllGlobals()
 })
 
 describe('animación de la barra', () => {
@@ -103,9 +102,10 @@ describe('animación de la barra', () => {
   })
 
   it('con las animaciones reducidas cambia de golpe', () => {
-    const { rerender } = render(bar('uno', true))
+    askForReducedMotion()
+    const { rerender } = render(bar('uno'))
 
-    rerender(bar('tres', true))
+    rerender(bar('tres'))
 
     expect(transforms()).toEqual(['', '', ''])
     expect(goo()).toBe('')

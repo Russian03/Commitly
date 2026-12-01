@@ -1,5 +1,8 @@
+/* Recorta las páginas mientras entran y salen por el lado. */
 .app {
+  position: relative;
   display: flex;
+  overflow: hidden;
   height: 100%;
   flex-direction: column;
   padding-top: var(--safe-top);

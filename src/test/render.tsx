@@ -1,7 +1,6 @@
 import { render } from '@testing-library/react'
 import type { ReactNode } from 'react'
 import { I18nextProvider } from 'react-i18next'
-import { vi } from 'vitest'
 import { App } from '../App'
 import { createRepository } from '../data/repository'
 import { createSettingsRepository } from '../data/settings'
@@ -18,7 +17,7 @@ export function renderIn(language: Language, ui: ReactNode) {
 }
 
 interface Options {
-  /** El idioma del móvil. */
+  /** El idioma elegido en los ajustes; sin indicarlo, el que haya guardado. */
   readonly language?: Language
   readonly storage?: MemoryStorage
   readonly now?: () => Date
@@ -26,18 +25,14 @@ interface Options {
 
 /** La app completa, ya cargada, con almacenamiento en memoria. Viernes 27 de noviembre. */
 export async function renderApp(options: Options = {}) {
-  const {
-    language = 'es',
-    storage = memoryStorage(),
-    now = () => new Date(2026, 10, 27, 12),
-  } = options
-  vi.spyOn(navigator, 'languages', 'get').mockReturnValue([language])
+  const { language, storage = memoryStorage(), now = () => new Date(2026, 10, 27, 12) } = options
   const settings = createSettingsStore(createSettingsRepository(storage))
   await settings.getState().load()
+  if (language) settings.getState().update({ language })
   const store = createAppStore(createRepository(storage), now)
   await store.getState().load()
   const view = renderIn(
-    language,
+    settings.getState().settings.language,
     <SettingsStoreContext value={settings}>
       <AppStoreContext value={store}>
         <App />

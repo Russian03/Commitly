@@ -21,6 +21,8 @@
   --space-screen: 16px;
   --space-grid: 14px;
   --radius-card: 2px;
+  /* Ancho de los botones que no ocupan toda la pantalla. */
+  --compact-width: min(240px, 100%);
 
   /* La cabecera con el logo: 48 px de alto más el aire que tiene encima. */
   --header-gap: 8px;

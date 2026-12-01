@@ -1,6 +1,7 @@
 import { XIcon } from '@phosphor-icons/react/X'
 import { useTranslation } from 'react-i18next'
 import { useNavigator } from '../../app/navigator'
+import type { PresetId } from '../../domain/goal'
 import { PRESET_IDS } from '../../domain/goal'
 import { activeGoals } from '../../domain/history'
 import { useApp } from '../../state/context'
@@ -19,7 +20,7 @@ export function CatalogPage() {
     activeGoals(data).map(({ content }) => (content.kind === 'preset' ? content.preset : null)),
   )
 
-  const presets = PRESET_IDS.map((preset) => ({
+  const presetItem = (preset: PresetId) => ({
     key: preset,
     card: (
       <Card
@@ -32,7 +33,7 @@ export function CatalogPage() {
         }}
       />
     ),
-  }))
+  })
   const own = {
     key: 'custom',
     card: (
@@ -52,7 +53,14 @@ export function CatalogPage() {
       action={<IconButton label={t('catalog.close')} icon={XIcon} onClick={navigator.back} />}
     >
       <ScreenTitle focusOnMount>{t('catalog.title')}</ScreenTitle>
-      <CardGrid items={[...presets, own]} />
+      {/* Las ya añadidas van al final, para no pasar por ellas; la propia, entre unas y otras. */}
+      <CardGrid
+        items={[
+          ...PRESET_IDS.filter((preset) => !added.has(preset)).map(presetItem),
+          own,
+          ...PRESET_IDS.filter((preset) => added.has(preset)).map(presetItem),
+        ]}
+      />
     </Screen>
   )
 }

@@ -19,6 +19,10 @@
 }
 
 .day {
+  composes: press from '../../ui/design/press.module.css';
+
+  --press-scale: 0.8;
+
   min-width: 0;
   flex: 0 1 46px;
   padding: 0;
@@ -32,6 +36,8 @@
 }
 
 .day[aria-pressed='true'] {
+  --press-color: var(--color-title);
+
   background: var(--color-brand);
   color: var(--color-bg);
 }

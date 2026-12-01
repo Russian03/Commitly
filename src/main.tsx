@@ -8,7 +8,6 @@ import { preferencesStorage } from './data/preferencesStorage'
 import { createRepository } from './data/repository'
 import { createSettingsRepository } from './data/settings'
 import { createI18n } from './i18n/i18n'
-import { effectiveLanguage } from './i18n/language'
 import { createAppStore } from './state/appStore'
 import { AppStoreContext, SettingsStoreContext } from './state/context'
 import { createSettingsStore } from './state/settingsStore'
@@ -27,8 +26,7 @@ void settings
   .getState()
   .load()
   .then(() => {
-    const { language } = settings.getState().settings
-    const i18n = createI18n(effectiveLanguage(language, navigator.languages))
+    const i18n = createI18n(settings.getState().settings.language)
 
     createRoot(container).render(
       <StrictMode>

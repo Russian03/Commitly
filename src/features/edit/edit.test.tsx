@@ -1,4 +1,4 @@
-import { screen, within } from '@testing-library/react'
+import { fireEvent, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it, vi } from 'vitest'
 import { custom, preset } from '../../domain/testing'
@@ -116,13 +116,18 @@ describe('editar metas', () => {
     const app = await openEditor()
     await openGoal('Leer 30 min')
 
-    await click('Quitar meta')
-    expect(screen.getByText('¿Quitarla? Dejará de contar desde hoy.')).toBeInTheDocument()
+    // Un toque no basta: hay que mantenerlo pulsado.
+    await click('Mantener para eliminar')
+    expect(goal(app, 'g2')?.removedOn).toBeNull()
+
+    // Un lector de pantalla no puede mantenerlo: pide confirmación.
+    fireEvent.click(screen.getByRole('button', { name: 'Mantener para eliminar' }), { detail: 0 })
+    expect(screen.getByText('¿Eliminarla? Dejará de contar desde hoy.')).toBeInTheDocument()
     await click('Cancelar')
     expect(goal(app, 'g2')?.removedOn).toBeNull()
 
-    await click('Quitar meta')
-    await click('Quitar')
+    fireEvent.click(screen.getByRole('button', { name: 'Mantener para eliminar' }), { detail: 0 })
+    await click('Eliminar')
 
     expect(title()).toHaveTextContent('Editar metas')
     expect(screen.queryByRole('button', { name: /^Leer 30 min / })).not.toBeInTheDocument()

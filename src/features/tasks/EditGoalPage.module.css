@@ -1,3 +1,10 @@
 .remove {
-  margin-top: 12px;
+  margin-top: 24px;
+}
+
+.hint {
+  margin-top: 8px;
+  color: var(--color-muted);
+  font-size: 14px;
+  text-align: center;
 }

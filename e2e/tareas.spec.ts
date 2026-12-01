@@ -72,11 +72,15 @@ test('el catálogo y los formularios son accesibles', async ({ page, baseURL }) 
   await expectNoSidewaysScroll(page)
 
   await card(page, 'Tocar la guitarra').click()
-  await button(page, 'Quitar meta').click()
+  // Un toque no la elimina: hay que mantenerlo pulsado hasta que se llena.
+  await button(page, 'Mantener para eliminar').click()
   await expectAccessible(page)
+  await expect(title(page)).toHaveAccessibleName('Editar meta')
 
-  await button(page, 'Quitar').click()
+  await button(page, 'Mantener para eliminar').click({ delay: 1800 })
+  await expect(page.getByRole('status')).toHaveText('Eliminado')
   await expect(page.getByText('Aún no tienes metas.')).toBeVisible()
+  await expect(page.locator('[data-sheet]')).toHaveCount(0)
   expect(problems).toEqual([])
 })
 

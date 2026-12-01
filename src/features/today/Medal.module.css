@@ -11,28 +11,28 @@
 }
 
 .medal svg[data-level='0'] {
-  --medal-fill: var(--color-bg);
-  --medal-mark: var(--color-level-1);
+  --medal-body: var(--color-bg);
+  --medal-star: var(--color-title);
 }
 
 .medal svg[data-level='1'] {
-  --medal-fill: var(--color-level-1);
-  --medal-mark: var(--color-brand);
+  --medal-body: var(--color-level-1);
+  --medal-star: var(--color-title);
 }
 
 .medal svg[data-level='2'] {
-  --medal-fill: var(--color-level-2);
-  --medal-mark: var(--color-title);
+  --medal-body: var(--color-level-2);
+  --medal-star: var(--color-title);
 }
 
 .medal svg[data-level='3'] {
-  --medal-fill: var(--color-level-3);
-  --medal-mark: var(--color-bg);
+  --medal-body: var(--color-level-3);
+  --medal-star: var(--color-bg);
 }
 
 .medal svg[data-level='4'] {
-  --medal-fill: var(--color-level-4);
-  --medal-mark: var(--color-bg);
+  --medal-body: var(--color-level-4);
+  --medal-star: var(--color-bg);
 }
 
 .track,
@@ -50,26 +50,26 @@
   stroke: var(--color-brand);
 }
 
-/* El mismo trazo oscuro que las ilustraciones. */
-.drawing,
-.sparkle {
-  stroke: #14261e;
+/* Línea verde y puntas redondas, como los iconos. */
+.drawing {
+  stroke: var(--color-title);
+  stroke-linecap: round;
   stroke-linejoin: round;
-  stroke-width: 2;
+  stroke-width: 0.95;
 }
 
 .face {
-  fill: var(--medal-fill);
+  fill: var(--medal-body);
 }
 
-.rim {
+.star {
   fill: none;
-}
-
-.mark {
-  fill: var(--medal-mark);
+  stroke: var(--medal-star);
 }
 
 .sparkle {
   fill: #ffd84d;
+  stroke: var(--color-title);
+  stroke-linejoin: round;
+  stroke-width: 2;
 }

@@ -1,9 +1,14 @@
 import type { Page } from '@playwright/test'
 import { expect, test } from '@playwright/test'
-import { expectAccessible } from './accessibility'
+import { animationsDone, expectAccessible } from './accessibility'
 import { watchProblems } from './watch'
 
 test.use({ locale: 'es-ES' })
+
+// Revisar la accesibilidad de 365 botones tarda: sin más margen, con la máquina cargada se agota.
+test.beforeEach(() => {
+  test.slow()
+})
 
 const button = (page: Page, name: string) => page.getByRole('button', { name, exact: true })
 const card = (page: Page, name: string) =>
@@ -62,6 +67,7 @@ for (const [width, height] of [
     await button(page, 'Año').click()
 
     await expect(days(page)).toHaveCount(366)
+    await animationsDone(page)
     await expect.poll(() => overflow(page)).toEqual({ x: 0, y: 0 })
     expect(await misplacedDays(page)).toBe(0)
     // Elegir un día no mueve ni encoge la cuadrícula.

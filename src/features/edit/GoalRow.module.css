@@ -1,4 +1,9 @@
 .open {
+  composes: press from '../../ui/design/press.module.css';
+
+  --press-color: var(--color-surface);
+  --press-scale: 0.96;
+
   display: flex;
   width: 100%;
   align-items: center;

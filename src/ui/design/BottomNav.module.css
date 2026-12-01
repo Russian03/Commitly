@@ -2,6 +2,7 @@
 .nav {
   --icon-button-fill: var(--color-title);
   --icon-button-ink: var(--color-surface);
+  --icon-button-press: var(--color-brand);
 
   flex: none;
   padding: 12px calc(var(--space-screen) - 3px) calc(12px + var(--safe-bottom));

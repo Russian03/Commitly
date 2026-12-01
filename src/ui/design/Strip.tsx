@@ -1,6 +1,7 @@
 import { CaretDownIcon } from '@phosphor-icons/react/CaretDown'
 import type { ReactNode } from 'react'
 import { useId, useState } from 'react'
+import { Collapse } from './Collapse'
 import { ProgressBar } from './ProgressBar'
 import styles from './Strip.module.css'
 
@@ -73,9 +74,9 @@ export function ExpandableStrip({
           <CaretDownIcon className={styles.caret} size={20} aria-hidden />
         </button>
       </Heading>
-      <div id={id} className={styles.panel} hidden={!open}>
-        {open ? children : null}
-      </div>
+      <Collapse id={id} open={open} className={styles.panel}>
+        {children}
+      </Collapse>
     </div>
   )
 }

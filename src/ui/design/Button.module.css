@@ -1,4 +1,8 @@
 .button {
+  composes: press from './press.module.css';
+
+  --press-scale: 0.93;
+
   width: 100%;
   min-height: 52px;
   padding: 0 24px;
@@ -7,30 +11,33 @@
   cursor: pointer;
   font-size: 16px;
   font-weight: 500;
-  transition: transform 120ms ease-out;
   user-select: none;
 }
 
-.button:active {
-  transform: scale(0.97);
+.compact {
+  width: var(--compact-width);
+  min-height: 44px;
+  border-radius: 22px;
+  margin-inline: auto;
+  font-size: 15px;
 }
 
 .primary {
+  --press-color: var(--color-title);
+
   background: var(--color-brand);
   color: var(--color-bg);
 }
 
 .soft {
+  --press-color: var(--color-level-1);
+
   background: var(--color-surface);
 }
 
 .quiet {
+  --press-color: var(--color-surface);
+
   background: none;
   color: var(--color-muted);
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .button {
-    transition: none;
-  }
 }

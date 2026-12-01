@@ -7,8 +7,75 @@
     <meta name="theme-color" content="#ffffff" />
     <link rel="icon" href="data:," />
     <title>Commitly</title>
+    <style>
+      /*
+       * La pantalla de carga: se ve antes de que cargue nada más. El dibujo y el movimiento los
+       * escribe scripts/splash.ts, y la retira src/platform/splash.ts.
+       */
+      #splash {
+        position: fixed;
+        z-index: 10;
+        inset: 0;
+        overflow: hidden;
+        background: #fff;
+      }
+      #splash[hidden] {
+        display: none;
+      }
+      /* Justo donde la cabecera de la app tiene el logo. */
+      #splash svg {
+        position: absolute;
+        top: calc(var(--safe-area-inset-top, env(safe-area-inset-top, 0px)) + 13px);
+        left: 16px;
+        overflow: visible;
+      }
+      .splash-ribbon {
+        fill: none;
+        stroke: #017a38;
+        stroke-linecap: round;
+      }
+      .splash-logo {
+        fill: #017a38;
+        opacity: 0;
+      }
+      #splash:not([data-run]) path {
+        animation-play-state: paused !important;
+      }
+      @keyframes splash-in {
+        to {
+          opacity: 1;
+        }
+      }
+      @keyframes splash-out {
+        to {
+          opacity: 0;
+        }
+      }
+      @keyframes splash-breathe {
+        0%,
+        100% {
+          opacity: 1;
+        }
+        50% {
+          opacity: 0.35;
+        }
+      }
+      /* Si el móvil pide reducir las animaciones, solo el logo en su sitio. */
+      @media (prefers-reduced-motion: reduce) {
+        .splash-ribbon {
+          display: none;
+        }
+        .splash-logo {
+          animation: none !important;
+          opacity: 1;
+        }
+      }
+    </style>
   </head>
   <body>
+    <div id="splash" aria-hidden="true">
+      <!-- splash -->
+    </div>
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>

@@ -1,5 +1,5 @@
 import { useEffect, useLayoutEffect, useRef } from 'react'
-import { useReducedMotion } from '../motion'
+import { prefersReducedMotion } from '../motion'
 import { liquidFrame, timeline } from './liquid'
 
 interface Memory {
@@ -20,7 +20,7 @@ export function useLiquidSlide(active: string) {
   const goo = useRef<SVGPathElement>(null)
   const memory = useRef<Memory | null>(null)
   const settle = useRef<(() => void) | null>(null)
-  const reduced = useReducedMotion()
+  const reduced = prefersReducedMotion()
 
   useLayoutEffect(() => {
     const items = [...(track.current?.querySelectorAll<HTMLElement>('li[data-id]') ?? [])]

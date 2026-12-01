@@ -101,6 +101,28 @@ describe('catálogo', () => {
     expect(card('Leer 30 min')).toHaveAccessibleName('Leer 30 min Ya añadida')
   })
 
+  /** Los títulos de las tarjetas, en el orden en que se ven. */
+  const offered = () =>
+    screen.getAllByRole('listitem').map((item) => item.querySelector('[data-title]')?.textContent)
+
+  it('deja al final las ya añadidas y la propia entre unas y otras', async () => {
+    await renderApp()
+    await addPreset('Leer 30 min')
+    await addPreset('Meditar 10 min')
+
+    await click('Añadir nueva meta')
+
+    expect(offered()).toEqual([
+      'Estudiar 1 h',
+      'Hacer ejercicio 30 min',
+      'Beber 2 L de agua',
+      'Dormir antes de las 23:00',
+      'Crear la mía',
+      'Leer 30 min',
+      'Meditar 10 min',
+    ])
+  })
+
   it('se cierra sin añadir nada', async () => {
     const { store } = await renderApp()
     await click('Añadir nueva meta')

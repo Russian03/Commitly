@@ -20,7 +20,7 @@ made by phone manufacturers are outside its control. If you uninstall it, the da
 ## Deleting your data
 
 In **Settings**, "Delete data" removes your goals, history and any copies of damaged data.
-Language and animation settings stay until you uninstall the app.
+Your language is kept until you uninstall the app.
 
 ## Links
 

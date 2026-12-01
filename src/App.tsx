@@ -2,25 +2,26 @@ import { domMax, LazyMotion, MotionConfig } from 'motion/react'
 import styles from './App.module.css'
 import { Shell } from './app/Shell'
 import { StatusScreen } from './app/StatusScreen'
-import { useAppearance } from './app/useAppearance'
+import { useLanguage } from './app/useLanguage'
+import { useSplash } from './app/useSplash'
 import { useApp, useSettings } from './state/context'
 import { useDayWatcher } from './state/useDayWatcher'
-import { ReducedMotionContext } from './ui/motion'
+import { prefersReducedMotion } from './ui/motion'
 
 export function App() {
-  const ready = useApp((state) => state.status === 'ready')
+  const status = useApp((state) => state.status)
   const refreshDay = useApp((state) => state.refreshDay)
   useDayWatcher(refreshDay)
-  const settings = useSettings((state) => state.settings)
-  useAppearance(settings)
-  const { reduceMotion } = settings
+  useLanguage(useSettings((state) => state.settings.language))
+  // Hasta que la animación de carga no termina, la app no entra: así sus entradas se ven enteras.
+  const covered = useSplash(status === 'loading', prefersReducedMotion())
 
   return (
     <LazyMotion features={domMax} strict>
-      <MotionConfig reducedMotion={reduceMotion ? 'always' : 'user'}>
-        <ReducedMotionContext value={reduceMotion}>
-          <div className={styles.app}>{ready ? <Shell /> : <StatusScreen />}</div>
-        </ReducedMotionContext>
+      <MotionConfig reducedMotion="user">
+        <div className={styles.app}>
+          {status !== 'ready' ? <StatusScreen /> : covered ? null : <Shell />}
+        </div>
       </MotionConfig>
     </LazyMotion>
   )

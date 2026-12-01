@@ -3,6 +3,7 @@ import type { Plugin } from 'vite'
 import { defineConfig } from 'vitest/config'
 import pkg from './package.json' with { type: 'json' }
 import { licensesPlugin } from './scripts/licenses.ts'
+import { splashPlugin } from './scripts/splash.ts'
 
 /** La app solo carga lo que lleva dentro: nada de red, ni scripts en línea, ni contenido remoto. */
 const CONTENT_SECURITY_POLICY = [
@@ -34,7 +35,7 @@ function contentSecurityPolicy(): Plugin {
 }
 
 export default defineConfig({
-  plugins: [react(), contentSecurityPolicy(), licensesPlugin()],
+  plugins: [react(), contentSecurityPolicy(), licensesPlugin(), splashPlugin()],
   define: {
     __APP_VERSION__: JSON.stringify(pkg.version),
   },

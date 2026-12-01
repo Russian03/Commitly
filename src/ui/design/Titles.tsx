@@ -12,7 +12,8 @@ export function ScreenTitle({ children, focusOnMount = false }: TitleProps) {
   const ref = useRef<HTMLHeadingElement>(null)
 
   useEffect(() => {
-    if (focusOnMount) ref.current?.focus()
+    // Sin desplazar nada: la página puede estar aún entrando por un lado.
+    if (focusOnMount) ref.current?.focus({ preventScroll: true })
   }, [focusOnMount])
 
   return (

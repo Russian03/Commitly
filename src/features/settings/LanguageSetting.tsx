@@ -1,7 +1,6 @@
 import { useId } from 'react'
 import { useTranslation } from 'react-i18next'
-import type { LanguageChoice } from '../../i18n/language'
-import { LANGUAGE_CHOICES } from '../../i18n/language'
+import { LANGUAGES } from '../../i18n/language'
 import { useSettings } from '../../state/context'
 import styles from './LanguageSetting.module.css'
 
@@ -14,31 +13,21 @@ export function LanguageSetting() {
   const update = useSettings((state) => state.update)
   const group = useId()
 
-  const name = (choice: LanguageChoice) =>
-    choice === 'system' ? (
-      <span>{t('settings.language.system')}</span>
-    ) : (
-      <span lang={choice}>{NAMES[choice]}</span>
-    )
-
   return (
-    <>
-      <div className={styles.options} role="radiogroup" aria-label={t('settings.language.title')}>
-        {LANGUAGE_CHOICES.map((choice) => (
-          <label key={choice} className={styles.option}>
-            <input
-              type="radio"
-              name={group}
-              checked={choice === chosen}
-              onChange={() => {
-                update({ language: choice })
-              }}
-            />
-            {name(choice)}
-          </label>
-        ))}
-      </div>
-      <p className={styles.hint}>{t('settings.language.hint')}</p>
-    </>
+    <div className={styles.options} role="radiogroup" aria-label={t('settings.language.title')}>
+      {LANGUAGES.map((language) => (
+        <label key={language} className={styles.option}>
+          <input
+            type="radio"
+            name={group}
+            checked={language === chosen}
+            onChange={() => {
+              update({ language })
+            }}
+          />
+          <span lang={language}>{NAMES[language]}</span>
+        </label>
+      ))}
+    </div>
   )
 }

@@ -1,4 +1,4 @@
-import type { Page } from '@playwright/test'
+import type { Locator, Page } from '@playwright/test'
 import { expect, test } from '@playwright/test'
 import { expectAccessible } from './accessibility'
 import { watchProblems } from './watch'
@@ -98,6 +98,7 @@ test('la barra se anima al cambiar de sección', async ({ page }) => {
 test('no se anima si el móvil pide reducir el movimiento', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' })
   await page.goto('/')
+  await expect(page.getByRole('navigation')).toBeVisible()
 
   const moved = await page.evaluate(async () => {
     const year = document.querySelector<HTMLButtonElement>('nav button[aria-label="Año"]')
@@ -116,6 +117,52 @@ test('no se anima si el móvil pide reducir el movimiento', async ({ page }) => 
 
   await expect(page.getByRole('heading', { level: 1 })).toHaveText(/^Año \d{4}$/)
   expect(moved).toBe(false)
+})
+
+test('la ficha de una meta entra por la derecha y sale por donde entró', async ({ page }) => {
+  await page.goto('/')
+  const named = (name: string | RegExp) =>
+    page.getByRole('button', { name, exact: typeof name === 'string' })
+  const card = named(/^Leer 30 min /)
+  await named('Añadir nueva meta').click()
+  await card.click()
+  await named('Añadir').click()
+  await button(page, 'Editar').click()
+  const sheet = page.locator('[data-sheet]')
+  /** Pulsa y anota, fotograma a fotograma y desde dentro, dónde va el borde izquierdo. */
+  const slide = (control: Locator) =>
+    control.evaluate(async (element: HTMLElement) => {
+      element.click()
+      const content: number[] = []
+      const logos = new Set<string>()
+      const start = performance.now()
+      while (performance.now() - start < 600) {
+        await new Promise(requestAnimationFrame)
+        const box = document.querySelector('[data-sheet] [data-scroller]')?.getBoundingClientRect()
+        if (box) content.push(Math.round(box.left))
+        // El logo de la ficha, mientras está.
+        const logo = document.querySelector('[data-sheet] header img')?.getBoundingClientRect()
+        if (logo) logos.add(`${String(logo.left)},${String(logo.top)}`)
+      }
+      return { content, logos: [...logos] }
+    })
+
+  const entering = await slide(card)
+
+  // El contenido va de la derecha a su sitio sin retroceder; el logo no se mueve.
+  expect(entering.content[0]).toBeGreaterThan(100)
+  expect(entering.content).toEqual([...entering.content].sort((a, b) => b - a))
+  expect(entering.content.at(-1)).toBe(0)
+  const home = await page.getByRole('img', { name: 'Commitly' }).boundingBox()
+  expect(entering.logos).toEqual([`${String(home?.x)},${String(home?.y)}`])
+
+  const leaving = await slide(named('Volver'))
+
+  expect(Math.max(...leaving.content)).toBeGreaterThan(100)
+  expect(leaving.content).toEqual([...leaving.content].sort((a, b) => a - b))
+  expect(leaving.logos).toEqual(entering.logos)
+  await expect(page.getByRole('heading', { level: 1 })).toHaveAccessibleName('Editar metas')
+  await expect(sheet).toHaveCount(0)
 })
 
 test('usa la tipografía incluida en la app', async ({ page }) => {
@@ -137,10 +184,10 @@ test('usa la tipografía incluida en la app', async ({ page }) => {
 test.describe('en un móvil en inglés', () => {
   test.use({ locale: 'en-US' })
 
-  test('muestra los textos en inglés', async ({ page }) => {
+  test('empieza igualmente en español', async ({ page }) => {
     await page.goto('/')
 
-    await expect(page.getByRole('heading', { level: 1 })).toHaveAccessibleName('Your perfect day!')
-    await expect(page.locator('html')).toHaveAttribute('lang', 'en')
+    await expect(page.getByRole('heading', { level: 1 })).toHaveAccessibleName('Tu día perfecto!')
+    await expect(page.locator('html')).toHaveAttribute('lang', 'es')
   })
 })

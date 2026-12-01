@@ -1,6 +1,6 @@
 import * as m from 'motion/react-m'
 import { useState } from 'react'
-import { useReducedMotion } from '../../ui/motion'
+import { prefersReducedMotion } from '../../ui/motion'
 import styles from './Celebration.module.css'
 
 const COUNT = 18
@@ -21,7 +21,7 @@ const PIECES = Array.from({ length: COUNT }, (_, index) => {
 /** Estalla una vez al enseñar un día perfecto, pasados `delay` segundos, y desaparece. */
 export function Celebration({ delay }: { readonly delay: number }) {
   const [finished, setFinished] = useState(false)
-  const reduced = useReducedMotion()
+  const reduced = prefersReducedMotion()
   if (finished || reduced) return null
 
   return (

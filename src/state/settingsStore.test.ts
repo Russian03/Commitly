@@ -18,10 +18,10 @@ describe('ajustes', () => {
 
     await state().load()
 
-    expect(state().settings).toEqual({ language: 'en', reduceMotion: false })
+    expect(state().settings).toEqual({ language: 'en' })
   })
 
-  it('si no se pueden leer, la app abre con los del móvil', async () => {
+  it('si no se pueden leer, la app abre con los de siempre', async () => {
     const state = setup({
       ...memoryStorage(),
       get: () => Promise.reject(new Error('sin acceso')),
@@ -29,18 +29,18 @@ describe('ajustes', () => {
 
     await expect(state().load()).resolves.toBeUndefined()
 
-    expect(state().settings).toEqual({ language: 'system', reduceMotion: false })
+    expect(state().settings).toEqual({ language: 'es' })
   })
 
   it('aplica el cambio al momento y lo guarda', async () => {
     const storage = memoryStorage()
     const state = setup(storage)
 
-    state().update({ reduceMotion: true })
+    state().update({ language: 'en' })
 
-    expect(state().settings).toEqual({ language: 'system', reduceMotion: true })
+    expect(state().settings).toEqual({ language: 'en' })
     await settle()
-    expect(storage.entries.get(SETTINGS_KEY)).toContain('true')
+    expect(storage.entries.get(SETTINGS_KEY)).toContain('"en"')
     expect(state().saveFailed).toBe(false)
   })
 
