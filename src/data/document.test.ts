@@ -4,7 +4,7 @@ import { decodeDocument, encodeDocument, migrate } from './document'
 import { SAMPLE } from './testing'
 
 const document = (changes: Record<string, unknown> = {}) =>
-  JSON.stringify({ schemaVersion: 1, ...SAMPLE, ...changes })
+  JSON.stringify({ schemaVersion: 2, ...SAMPLE, ...changes })
 
 const withGoal = (changes: Record<string, unknown>) =>
   document({ goals: [{ ...SAMPLE.goals[0], ...changes }, SAMPLE.goals[1]] })
@@ -27,7 +27,18 @@ describe('encodeDocument', () => {
   })
 
   it('anota la versión del esquema', () => {
-    expect(JSON.parse(encodeDocument(SAMPLE))).toMatchObject({ schemaVersion: 1 })
+    expect(JSON.parse(encodeDocument(SAMPLE))).toMatchObject({ schemaVersion: 2 })
+  })
+
+  it('guarda la imagen elegida para una meta propia', () => {
+    const [own, ...rest] = SAMPLE.goals
+    if (own?.content.kind !== 'custom') throw new Error('La muestra empieza por una meta propia')
+    const data = {
+      ...SAMPLE,
+      goals: [{ ...own, content: { ...own.content, image: 'pet' as const } }, ...rest],
+    }
+
+    expect(decodeDocument(encodeDocument(data))).toEqual({ status: 'ok', data })
   })
 
   it('se niega a guardar datos incoherentes', () => {
@@ -50,6 +61,11 @@ describe('decodeDocument', () => {
     ['un título vacío', withGoal({ content: { kind: 'custom', title: ' ' } })],
     ['un título sin limpiar', withGoal({ content: { kind: 'custom', title: ' Pintar' } })],
     ['un título largo', withGoal({ content: { kind: 'custom', title: 'a'.repeat(41) } })],
+    ['una imagen desconocida', withGoal({ content: { kind: 'custom', title: 'A', image: 'x' } })],
+    [
+      'una imagen en una meta de ejemplo',
+      withGoal({ content: { kind: 'preset', preset: 'read', image: 'pet' } }),
+    ],
     ['ningún día de la semana', withGoal({ weekdays: [] })],
     ['un día de la semana imposible', withGoal({ weekdays: [8] })],
     ['días de la semana repetidos', withGoal({ weekdays: [1, 1] })],
@@ -83,10 +99,14 @@ describe('decodeDocument', () => {
     expect(decodeDocument(raw)).toEqual({ status: 'corrupt' })
   })
 
+  it('lee los datos guardados con la versión 1 sin cambiarlos', () => {
+    expect(decodeDocument(document({ schemaVersion: 1 }))).toEqual({ status: 'ok', data: SAMPLE })
+  })
+
   it('reconoce datos de una versión más nueva de la app', () => {
-    expect(decodeDocument(document({ schemaVersion: 2, algo: 'nuevo' }))).toEqual({
+    expect(decodeDocument(document({ schemaVersion: 3, algo: 'nuevo' }))).toEqual({
       status: 'unsupported',
-      version: 2,
+      version: 3,
     })
   })
 

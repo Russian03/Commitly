@@ -120,7 +120,7 @@ test('las licencias caen poco a poco al desplegarlas y se recogen igual', async 
 
 test('borrar los datos deja la app vacía también al volver a abrir', async ({ page }) => {
   await page.goto('/')
-  await addPreset(page, 'Leer 30 min')
+  await addPreset(page, 'Leer 20 páginas')
   await button(page, 'Ajustes').click()
 
   await button(page, 'Borrar datos').click()
@@ -136,7 +136,7 @@ test('borrar los datos deja la app vacía también al volver a abrir', async ({ 
 
 test('dos toques seguidos en el mismo sitio no borran nada', async ({ page }) => {
   await page.goto('/')
-  await addPreset(page, 'Leer 30 min')
+  await addPreset(page, 'Leer 20 páginas')
   await button(page, 'Ajustes').click()
   await button(page, 'Borrar datos').click()
   const spot = await button(page, 'Continuar').boundingBox()
@@ -145,5 +145,5 @@ test('dos toques seguidos en el mismo sitio no borran nada', async ({ page }) =>
   await page.mouse.dblclick(spot.x + spot.width / 2, spot.y + spot.height / 2)
 
   await button(page, 'Editar').click()
-  await expect(card(page, 'Leer 30 min')).toBeVisible()
+  await expect(card(page, 'Leer 20 páginas')).toBeVisible()
 })

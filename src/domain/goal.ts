@@ -1,9 +1,44 @@
 import type { DayKey, Weekday } from './date'
 
 /** Metas de ejemplo, en el orden del catálogo. Sus nombres se traducen en la interfaz. */
-export const PRESET_IDS = ['read', 'study', 'exercise', 'water', 'meditate', 'sleep'] as const
+export const PRESET_IDS = [
+  'read',
+  'study',
+  'exercise',
+  'run',
+  'bike',
+  'water',
+  'fruit',
+  'diet',
+  'meditate',
+  'journal',
+  'sleep',
+  'wakeUp',
+  'noSmoking',
+  'skincare',
+  'chores',
+  'inbox',
+  'social',
+] as const
 
 export type PresetId = (typeof PRESET_IDS)[number]
+
+/**
+ * Los dibujos que se pueden poner a una meta propia, en el orden en que se ofrecen: el de siempre,
+ * los que solo son para ellas y los de las metas de ejemplo.
+ */
+export const ILLUSTRATION_IDS = [
+  'custom',
+  'music',
+  'pet',
+  'plants',
+  'art',
+  'cooking',
+  'savings',
+  ...PRESET_IDS,
+] as const
+
+export type IllustrationId = (typeof ILLUSTRATION_IDS)[number]
 
 /** Tope de metas en un mismo día, para que los puntos no se puedan inflar. */
 export const MAX_GOALS_PER_DAY = 12
@@ -14,7 +49,12 @@ export type GoalId = `g${number}`
 
 export type GoalContent =
   | { readonly kind: 'preset'; readonly preset: PresetId }
-  | { readonly kind: 'custom'; readonly title: string }
+  | {
+      readonly kind: 'custom'
+      readonly title: string
+      /** Sin anotar, la meta lleva el dibujo `custom`. */
+      readonly image?: IllustrationId | undefined
+    }
 
 export interface Goal {
   readonly id: GoalId

@@ -11,7 +11,7 @@ const click = (name: string) => userEvent.click(screen.getByRole('button', { nam
 const goTo = (name: string) =>
   userEvent.click(within(screen.getByRole('navigation')).getByRole('button', { name }))
 
-/** Cada fila se llama por la meta seguida de sus días: «Leer 30 min Cada día». */
+/** Cada fila se llama por la meta seguida de sus días: «Leer 20 páginas Cada día». */
 const row = (name: string) => screen.getByRole('button', { name: new RegExp(`^${name} `) })
 const openGoal = (name: string) => userEvent.click(row(name))
 
@@ -41,7 +41,7 @@ describe('editar metas', () => {
     await openEditor()
 
     expect(row('Estudiar 1 h')).toHaveAccessibleName('Estudiar 1 h Lun')
-    expect(row('Leer 30 min')).toHaveAccessibleName('Leer 30 min Cada día')
+    expect(row('Leer 20 páginas')).toHaveAccessibleName('Leer 20 páginas Cada día')
   })
 
   it('en la lista no se puede cambiar nada sin entrar en la meta', async () => {
@@ -88,7 +88,7 @@ describe('editar metas', () => {
   it('al tocar una meta se abre su ficha, y atrás vuelve a la lista', async () => {
     await openEditor()
 
-    await openGoal('Leer 30 min')
+    await openGoal('Leer 20 páginas')
     expect(title()).toHaveTextContent('Editar meta')
     await click('Volver')
 
@@ -114,7 +114,7 @@ describe('editar metas', () => {
 
   it('quita la meta solo tras confirmarlo', async () => {
     const app = await openEditor()
-    await openGoal('Leer 30 min')
+    await openGoal('Leer 20 páginas')
 
     // Un toque no basta: hay que mantenerlo pulsado.
     await click('Mantener para eliminar')
@@ -130,6 +130,6 @@ describe('editar metas', () => {
     await click('Eliminar')
 
     expect(title()).toHaveTextContent('Editar metas')
-    expect(screen.queryByRole('button', { name: /^Leer 30 min / })).not.toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: /^Leer 20 páginas / })).not.toBeInTheDocument()
   })
 })

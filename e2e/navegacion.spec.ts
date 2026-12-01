@@ -123,7 +123,7 @@ test('la ficha de una meta entra por la derecha y sale por donde entró', async 
   await page.goto('/')
   const named = (name: string | RegExp) =>
     page.getByRole('button', { name, exact: typeof name === 'string' })
-  const card = named(/^Leer 30 min /)
+  const card = named(/^Leer 20 páginas /)
   await named('Añadir nueva meta').click()
   await card.click()
   await named('Añadir').click()

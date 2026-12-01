@@ -7,8 +7,10 @@ export type Migration = (document: Record<string, unknown>) => Record<string, un
 /** Cada paso se indexa por la versión de la que parte. */
 export type MigrationSteps = Readonly<Partial<Record<number, Migration>>>
 
-// Todavía no hay versiones anteriores a la 1.
-const MIGRATIONS: MigrationSteps = {}
+const MIGRATIONS: MigrationSteps = {
+  // La 2 añade metas de ejemplo e imágenes para las propias: lo guardado antes ya sirve.
+  1: (document) => document,
+}
 
 export type DecodedDocument =
   | { readonly status: 'ok'; readonly data: AppData }
