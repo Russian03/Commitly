@@ -4,10 +4,11 @@ import { useTranslation } from 'react-i18next'
 import { useNavigator } from '../../app/navigator'
 import { PageScreen } from '../../app/PageScreen'
 import type { Weekday } from '../../domain/date'
-import type { GoalContent, GoalDraft, GoalError } from '../../domain/goal'
+import type { GoalContent, GoalDraft, GoalError, IllustrationId } from '../../domain/goal'
 import { Button } from '../../ui/design/Button'
 import styles from './GoalForm.module.css'
 import { goalName } from './goalText'
+import { IllustrationPicker } from './IllustrationPicker'
 import { illustrationFor } from './illustrations'
 import { WeekdayPicker } from './WeekdayPicker'
 
@@ -26,6 +27,9 @@ export function GoalForm({ heading, submitLabel, content, onSubmit, children, ..
   const { t } = useTranslation()
   const navigator = useNavigator()
   const [title, setTitle] = useState(content.kind === 'custom' ? content.title : '')
+  const [image, setImage] = useState<IllustrationId>(
+    (content.kind === 'custom' ? content.image : undefined) ?? 'custom',
+  )
   const [weekdays, setWeekdays] = useState(props.weekdays)
   const [error, setError] = useState<GoalError | null>(null)
   const id = useId()
@@ -33,12 +37,11 @@ export function GoalForm({ heading, submitLabel, content, onSubmit, children, ..
   const titleInvalid =
     error === 'title-empty' || error === 'title-too-long' || error === 'duplicate'
 
+  const chosen: GoalContent = content.kind === 'custom' ? { kind: 'custom', title, image } : content
+
   const submit = (event: SyntheticEvent) => {
     event.preventDefault()
-    const draft: GoalDraft = {
-      content: content.kind === 'custom' ? { kind: 'custom', title } : content,
-      weekdays,
-    }
+    const draft: GoalDraft = { content: chosen, weekdays }
     const rejected = onSubmit(draft)
     if (rejected) setError(rejected)
     else navigator.close()
@@ -48,7 +51,7 @@ export function GoalForm({ heading, submitLabel, content, onSubmit, children, ..
     <PageScreen title={heading}>
       <form className={styles.form} onSubmit={submit} noValidate>
         <div className={styles.art}>
-          <img src={illustrationFor(content)} alt="" />
+          <img src={illustrationFor(chosen)} alt="" />
         </div>
         {content.kind === 'custom' ? (
           <label className={styles.name}>
@@ -70,6 +73,9 @@ export function GoalForm({ heading, submitLabel, content, onSubmit, children, ..
         ) : (
           <p className={styles.preset}>{goalName(content, t)}</p>
         )}
+        {content.kind === 'custom' ? (
+          <IllustrationPicker selected={image} onChange={setImage} />
+        ) : null}
         <WeekdayPicker
           selected={weekdays}
           onChange={(selected) => {

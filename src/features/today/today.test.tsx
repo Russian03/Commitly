@@ -175,7 +175,7 @@ describe('metas', () => {
 
     expect(goalTitles()).toEqual([
       expect.stringMatching(/^Estudiar 1 h\s*1 día seguido$/),
-      expect.stringMatching(/^Leer 30 min\s*Sin racha todavía$/),
+      expect.stringMatching(/^Leer 20 páginas\s*Sin racha todavía$/),
     ])
   })
 
@@ -206,20 +206,20 @@ describe('metas', () => {
 
     expect(goalTitles()).toEqual([
       expect.stringMatching(/^Estudiar 1 h\s*2 días seguidos$/),
-      expect.stringMatching(/^Leer 30 min\s*Sin racha todavía$/),
+      expect.stringMatching(/^Leer 20 páginas\s*Sin racha todavía$/),
     ])
   })
 
   it('al tocar una tira se despliegan sus logros y se vuelven a recoger', async () => {
     await openAwards(1, 1)
-    const button = toggle('Leer 30 min')
+    const button = toggle('Leer 20 páginas')
     expect(button).toHaveAttribute('aria-expanded', 'false')
-    expect(within(strip('Leer 30 min')).queryByRole('list')).not.toBeInTheDocument()
+    expect(within(strip('Leer 20 páginas')).queryByRole('list')).not.toBeInTheDocument()
 
     await userEvent.click(button)
 
     expect(button).toHaveAttribute('aria-expanded', 'true')
-    const rows = achievementRows('Leer 30 min')
+    const rows = achievementRows('Leer 20 páginas')
     expect(rows).toHaveLength(6)
     expect(rows[0]).toBe('10 días seguidos 1 de 10 +100 puntos')
     expect(rows[1]).toBe('25 días seguidos Pendiente +250 puntos')
@@ -228,7 +228,7 @@ describe('metas', () => {
     await userEvent.click(button)
 
     expect(button).toHaveAttribute('aria-expanded', 'false')
-    expect(within(strip('Leer 30 min')).queryByRole('list')).not.toBeInTheDocument()
+    expect(within(strip('Leer 20 páginas')).queryByRole('list')).not.toBeInTheDocument()
   })
 })
 
@@ -263,8 +263,8 @@ describe('reto de días perfectos', () => {
     // 15 puntos del día, 100 del logro de la meta y 200 del de días perfectos.
     expect(tile('Día perfecto')).toHaveTextContent('+315 puntos mañana a las 8:00')
     expect(strip('25 días perfectos')).toHaveTextContent('Faltan 15 · +500 puntos')
-    await userEvent.click(toggle('Leer 30 min'))
-    expect(achievementRows('Leer 30 min')[0]).toBe('10 días seguidos Conseguido +100 puntos')
+    await userEvent.click(toggle('Leer 20 páginas'))
+    expect(achievementRows('Leer 20 páginas')[0]).toBe('10 días seguidos Conseguido +100 puntos')
     expect(strip('Nivel 2')).toHaveTextContent('135 puntos')
 
     app.goTo(37, 8)

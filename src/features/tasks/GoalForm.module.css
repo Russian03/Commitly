@@ -7,6 +7,7 @@
 .art {
   display: grid;
   height: min(46vw, 220px);
+  grid-template: minmax(0, 1fr) / minmax(0, 1fr);
   border-radius: var(--radius-card);
   background: var(--color-surface);
   place-items: center;

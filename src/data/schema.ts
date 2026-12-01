@@ -2,10 +2,16 @@
 import type { DayKey } from '../domain/date'
 import { parseDayKey, WEEKDAYS } from '../domain/date'
 import type { GoalId } from '../domain/goal'
-import { MAX_GOALS_PER_DAY, normalizeTitle, PRESET_IDS, titleError } from '../domain/goal'
+import {
+  ILLUSTRATION_IDS,
+  MAX_GOALS_PER_DAY,
+  normalizeTitle,
+  PRESET_IDS,
+  titleError,
+} from '../domain/goal'
 import { z } from './zod'
 
-export const SCHEMA_VERSION = 1
+export const SCHEMA_VERSION = 2
 
 const dayKey = z.custom<DayKey>((value) => typeof value === 'string' && parseDayKey(value) !== null)
 
@@ -24,6 +30,7 @@ const content = z.discriminatedUnion('kind', [
     title: z
       .string()
       .refine((title) => normalizeTitle(title) === title && titleError(title) === null),
+    image: z.enum(ILLUSTRATION_IDS).optional(),
   }),
 ])
 

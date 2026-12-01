@@ -8,7 +8,7 @@ vi.mock('../../platform/lifecycle', async () => (await import('../../test/platfo
 const title = () => screen.getByRole('heading', { level: 1 })
 const button = (name: string | RegExp) => screen.getByRole('button', { name })
 const click = (name: string | RegExp) => userEvent.click(button(name))
-/** Una tarjeta se llama por su título seguido del dato: «Leer 30 min Cada día». */
+/** Una tarjeta se llama por su título seguido del dato: «Leer 20 páginas Cada día». */
 const card = (title: string) => button(new RegExp(`^${title} `))
 const clickCard = (title: string) => userEvent.click(card(title))
 
@@ -40,10 +40,10 @@ describe('inicio', () => {
 
   it('la tarjeta para añadir va siempre al final y abre el catálogo', async () => {
     await renderApp()
-    await addPreset('Leer 30 min')
+    await addPreset('Leer 20 páginas')
     await addPreset('Meditar 10 min')
 
-    expect(cardNames('Hoy')).toEqual(['Meditar 10 min', 'Leer 30 min', 'Añadir nueva meta'])
+    expect(cardNames('Hoy')).toEqual(['Meditar 10 min', 'Leer 20 páginas', 'Añadir nueva meta'])
     await click('Añadir nueva meta')
 
     expect(title()).toHaveTextContent('Añadir meta')
@@ -51,7 +51,7 @@ describe('inicio', () => {
 
   it('no hay botones de añadir ni de editar fuera de las tarjetas', async () => {
     await renderApp()
-    await addPreset('Leer 30 min')
+    await addPreset('Leer 20 páginas')
 
     const main = within(screen.getByRole('main'))
 
@@ -72,17 +72,28 @@ describe('inicio', () => {
 })
 
 describe('catálogo', () => {
-  it('ofrece las seis metas de ejemplo y una propia', async () => {
+  it('ofrece las metas de ejemplo y una propia', async () => {
     await renderApp()
     await click('Añadir nueva meta')
 
     for (const name of [
-      'Leer 30 min',
+      'Leer 20 páginas',
       'Estudiar 1 h',
       'Hacer ejercicio 30 min',
       'Beber 2 L de agua',
       'Meditar 10 min',
       'Dormir antes de las 23:00',
+      'Salir a correr',
+      'Salir en bici',
+      'Comer 3 piezas de fruta',
+      'Seguir la dieta',
+      'Escribir el diario',
+      'Levantarse pronto',
+      'No fumar',
+      'Hacer skincare',
+      'Tareas de casa',
+      'Orden digital',
+      'Máx. 1 h 30 en redes',
       'Crear la mía',
     ]) {
       expect(card(name)).toBeEnabled()
@@ -93,12 +104,12 @@ describe('catálogo', () => {
 
   it('no deja repetir una meta ya añadida', async () => {
     await renderApp()
-    await addPreset('Leer 30 min')
+    await addPreset('Leer 20 páginas')
 
     await click('Añadir nueva meta')
 
-    expect(card('Leer 30 min')).toBeDisabled()
-    expect(card('Leer 30 min')).toHaveAccessibleName('Leer 30 min Ya añadida')
+    expect(card('Leer 20 páginas')).toBeDisabled()
+    expect(card('Leer 20 páginas')).toHaveAccessibleName('Leer 20 páginas Ya añadida')
   })
 
   /** Los títulos de las tarjetas, en el orden en que se ven. */
@@ -107,7 +118,7 @@ describe('catálogo', () => {
 
   it('deja al final las ya añadidas y la propia entre unas y otras', async () => {
     await renderApp()
-    await addPreset('Leer 30 min')
+    await addPreset('Leer 20 páginas')
     await addPreset('Meditar 10 min')
 
     await click('Añadir nueva meta')
@@ -115,10 +126,21 @@ describe('catálogo', () => {
     expect(offered()).toEqual([
       'Estudiar 1 h',
       'Hacer ejercicio 30 min',
+      'Salir a correr',
+      'Salir en bici',
       'Beber 2 L de agua',
+      'Comer 3 piezas de fruta',
+      'Seguir la dieta',
+      'Escribir el diario',
       'Dormir antes de las 23:00',
+      'Levantarse pronto',
+      'No fumar',
+      'Hacer skincare',
+      'Tareas de casa',
+      'Orden digital',
+      'Máx. 1 h 30 en redes',
       'Crear la mía',
-      'Leer 30 min',
+      'Leer 20 páginas',
       'Meditar 10 min',
     ])
   })
@@ -137,7 +159,7 @@ describe('catálogo', () => {
 describe('añadir', () => {
   it('propone todos los días y deja la meta arriba de la lista de hoy', async () => {
     await renderApp()
-    await addPreset('Leer 30 min')
+    await addPreset('Leer 20 páginas')
     await click('Añadir nueva meta')
     await clickCard('Beber 2 L de agua')
 
@@ -146,7 +168,7 @@ describe('añadir', () => {
     }
     await click('Añadir')
 
-    expect(cardNames('Hoy')).toEqual(['Beber 2 L de agua', 'Leer 30 min', 'Añadir nueva meta'])
+    expect(cardNames('Hoy')).toEqual(['Beber 2 L de agua', 'Leer 20 páginas', 'Añadir nueva meta'])
     expect(card('Beber 2 L de agua')).toHaveAccessibleName('Beber 2 L de agua Cada día')
   })
 
@@ -224,53 +246,109 @@ describe('meta propia', () => {
 describe('marcar', () => {
   it('marca y desmarca la meta de hoy', async () => {
     const { store } = await renderApp()
-    await addPreset('Leer 30 min')
+    await addPreset('Leer 20 páginas')
 
-    await clickCard('Leer 30 min')
-    expect(card('Leer 30 min')).toHaveAttribute('aria-pressed', 'true')
-    expect(card('Leer 30 min')).toHaveAccessibleName('Leer 30 min Hecho')
+    await clickCard('Leer 20 páginas')
+    expect(card('Leer 20 páginas')).toHaveAttribute('aria-pressed', 'true')
+    expect(card('Leer 20 páginas')).toHaveAccessibleName('Leer 20 páginas Hecho')
     expect(store.getState().data.days['2026-11-27']?.done).toEqual(['g1'])
 
-    await clickCard('Leer 30 min')
-    expect(card('Leer 30 min')).toHaveAttribute('aria-pressed', 'false')
+    await clickCard('Leer 20 páginas')
+    expect(card('Leer 20 páginas')).toHaveAttribute('aria-pressed', 'false')
   })
 
   it('celebra con chispas al marcar, pero no al añadir', async () => {
     const draw = vi.spyOn(HTMLCanvasElement.prototype, 'getContext')
     await renderApp()
-    await addPreset('Leer 30 min')
+    await addPreset('Leer 20 páginas')
 
     await click('Añadir nueva meta')
     expect(draw).not.toHaveBeenCalled()
     await click('Cerrar')
 
-    await clickCard('Leer 30 min')
+    await clickCard('Leer 20 páginas')
     expect(draw).toHaveBeenCalledOnce()
     draw.mockRestore()
   })
 
   it('lo marcado se conserva al volver a abrir la app', async () => {
     const first = await renderApp()
-    await addPreset('Leer 30 min')
-    await clickCard('Leer 30 min')
+    await addPreset('Leer 20 páginas')
+    await clickCard('Leer 20 páginas')
     first.unmount()
 
     await renderApp({ storage: first.storage })
 
-    expect(card('Leer 30 min')).toHaveAttribute('aria-pressed', 'true')
+    expect(card('Leer 20 páginas')).toHaveAttribute('aria-pressed', 'true')
   })
 
   it('al cambiar de día la lista empieza sin marcar', async () => {
     const clock = { now: new Date(2026, 10, 27, 23, 59) }
     const { store } = await renderApp({ now: () => clock.now })
-    await addPreset('Leer 30 min')
-    await clickCard('Leer 30 min')
+    await addPreset('Leer 20 páginas')
+    await clickCard('Leer 20 páginas')
 
     clock.now = new Date(2026, 10, 28, 0, 1)
     act(() => {
       store.getState().refreshDay()
     })
 
-    expect(card('Leer 30 min')).toHaveAttribute('aria-pressed', 'false')
+    expect(card('Leer 20 páginas')).toHaveAttribute('aria-pressed', 'false')
+  })
+})
+
+describe('imagen de una meta propia', () => {
+  const picture = (name: string) => screen.getByRole('radio', { name })
+  const content = (store: Awaited<ReturnType<typeof renderApp>>['store']) =>
+    store.getState().data.goals[0]?.content
+
+  it('empieza con la estrella y guarda la elegida', async () => {
+    const { store } = await renderApp()
+    await click('Añadir nueva meta')
+    await clickCard('Crear la mía')
+    expect(picture('Estrella')).toBeChecked()
+
+    await userEvent.type(screen.getByRole('textbox', { name: 'Nombre' }), 'Pasear')
+    await userEvent.click(picture('Mascota'))
+    await click('Añadir')
+
+    expect(content(store)).toEqual({ kind: 'custom', title: 'Pasear', image: 'pet' })
+  })
+
+  it('deja usar el dibujo de una meta de ejemplo', async () => {
+    const { store } = await renderApp()
+    await click('Añadir nueva meta')
+    await clickCard('Crear la mía')
+
+    await userEvent.type(screen.getByRole('textbox', { name: 'Nombre' }), 'Caminar')
+    await userEvent.click(picture('Salir a correr'))
+    await click('Añadir')
+
+    expect(content(store)).toEqual({ kind: 'custom', title: 'Caminar', image: 'run' })
+  })
+
+  it('al editar muestra la que tiene y permite cambiarla', async () => {
+    const { store } = await renderApp()
+    await click('Añadir nueva meta')
+    await clickCard('Crear la mía')
+    await userEvent.type(screen.getByRole('textbox', { name: 'Nombre' }), 'Pasear')
+    await userEvent.click(picture('Mascota'))
+    await click('Añadir')
+    await click('Editar')
+    await clickCard('Pasear')
+    expect(picture('Mascota')).toBeChecked()
+
+    await userEvent.click(picture('Estrella'))
+    await click('Guardar')
+
+    expect(content(store)).toStrictEqual({ kind: 'custom', title: 'Pasear' })
+  })
+
+  it('las metas de ejemplo no dejan elegir', async () => {
+    await renderApp()
+    await click('Añadir nueva meta')
+    await clickCard('Meditar 10 min')
+
+    expect(screen.queryByRole('radio')).not.toBeInTheDocument()
   })
 })

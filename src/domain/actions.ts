@@ -13,12 +13,15 @@ export type ActionResult =
 const accept = (data: AppData): ActionResult => ({ ok: true, data })
 const reject = (error: GoalError): ActionResult => ({ ok: false, error })
 
+function cleanContent(content: GoalContent): GoalContent {
+  if (content.kind === 'preset') return content
+  const { image } = content
+  const clean = { kind: 'custom', title: normalizeTitle(content.title) } as const
+  return image && image !== 'custom' ? { ...clean, image } : clean
+}
+
 function cleanDraft(draft: GoalDraft): GoalDraft {
-  const content: GoalContent =
-    draft.content.kind === 'custom'
-      ? { kind: 'custom', title: normalizeTitle(draft.content.title) }
-      : draft.content
-  return { content, weekdays: normalizeWeekdays(draft.weekdays) }
+  return { content: cleanContent(draft.content), weekdays: normalizeWeekdays(draft.weekdays) }
 }
 
 function isSameContent(a: GoalContent, b: GoalContent): boolean {

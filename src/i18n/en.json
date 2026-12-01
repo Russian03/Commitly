@@ -113,23 +113,54 @@
   },
   "goals": {
     "presets": {
-      "read": "Read 30 min",
+      "read": "Read 20 pages",
       "study": "Study 1 h",
       "exercise": "Exercise 30 min",
+      "run": "Go for a run",
+      "bike": "Go cycling",
       "water": "Drink 2 L of water",
+      "fruit": "Eat 3 pieces of fruit",
+      "diet": "Stick to the diet",
       "meditate": "Meditate 10 min",
-      "sleep": "Sleep before 11 pm"
+      "journal": "Write in a journal",
+      "sleep": "Sleep before 11 pm",
+      "wakeUp": "Wake up early",
+      "noSmoking": "No smoking",
+      "skincare": "Do skincare",
+      "chores": "Housework",
+      "inbox": "Digital tidy-up",
+      "social": "Max. 1 h 30 on social"
     },
     "categories": {
       "read": "Reading",
       "study": "Study",
       "exercise": "Movement",
+      "run": "Movement",
+      "bike": "Movement",
       "water": "Health",
+      "fruit": "Food",
+      "diet": "Food",
       "meditate": "Calm",
+      "journal": "Calm",
       "sleep": "Rest",
+      "wakeUp": "Rest",
+      "noSmoking": "Health",
+      "skincare": "Care",
+      "chores": "Home",
+      "inbox": "Digital",
+      "social": "Digital",
       "custom": "Custom"
     },
-    "custom": "Create my own"
+    "custom": "Create my own",
+    "illustrations": {
+      "custom": "Star",
+      "music": "Music",
+      "pet": "Pet",
+      "plants": "Plants",
+      "art": "Painting",
+      "cooking": "Cooking",
+      "savings": "Savings"
+    }
   },
   "schedule": {
     "everyDay": "Every day",
@@ -146,6 +177,7 @@
     "editTitle": "Edit goal",
     "name": "Name",
     "namePlaceholder": "Play the guitar",
+    "image": "Picture",
     "days": "Days",
     "add": "Add",
     "save": "Save",

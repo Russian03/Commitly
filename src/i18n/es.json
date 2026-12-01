@@ -113,23 +113,54 @@
   },
   "goals": {
     "presets": {
-      "read": "Leer 30 min",
+      "read": "Leer 20 páginas",
       "study": "Estudiar 1 h",
       "exercise": "Hacer ejercicio 30 min",
+      "run": "Salir a correr",
+      "bike": "Salir en bici",
       "water": "Beber 2 L de agua",
+      "fruit": "Comer 3 piezas de fruta",
+      "diet": "Seguir la dieta",
       "meditate": "Meditar 10 min",
-      "sleep": "Dormir antes de las 23:00"
+      "journal": "Escribir el diario",
+      "sleep": "Dormir antes de las 23:00",
+      "wakeUp": "Levantarse pronto",
+      "noSmoking": "No fumar",
+      "skincare": "Hacer skincare",
+      "chores": "Tareas de casa",
+      "inbox": "Orden digital",
+      "social": "Máx. 1 h 30 en redes"
     },
     "categories": {
       "read": "Lectura",
       "study": "Estudio",
       "exercise": "Movimiento",
+      "run": "Movimiento",
+      "bike": "Movimiento",
       "water": "Salud",
+      "fruit": "Alimentación",
+      "diet": "Alimentación",
       "meditate": "Calma",
+      "journal": "Calma",
       "sleep": "Descanso",
+      "wakeUp": "Descanso",
+      "noSmoking": "Salud",
+      "skincare": "Cuidado",
+      "chores": "Hogar",
+      "inbox": "Digital",
+      "social": "Digital",
       "custom": "Personalizada"
     },
-    "custom": "Crear la mía"
+    "custom": "Crear la mía",
+    "illustrations": {
+      "custom": "Estrella",
+      "music": "Música",
+      "pet": "Mascota",
+      "plants": "Plantas",
+      "art": "Pintura",
+      "cooking": "Cocina",
+      "savings": "Ahorro"
+    }
   },
   "schedule": {
     "everyDay": "Cada día",
@@ -146,6 +177,7 @@
     "editTitle": "Editar meta",
     "name": "Nombre",
     "namePlaceholder": "Tocar la guitarra",
+    "image": "Imagen",
     "days": "Días",
     "add": "Añadir",
     "save": "Guardar",

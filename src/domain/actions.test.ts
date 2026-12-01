@@ -37,6 +37,27 @@ describe('addGoal', () => {
     })
   })
 
+  it('conserva la imagen elegida para una meta propia', () => {
+    const data = unwrap(addGoal(createEmptyData(), FRIDAY, custom('Pintar', [1], 'art')))
+
+    expect(data.goals[0]?.content).toEqual({ kind: 'custom', title: 'Pintar', image: 'art' })
+  })
+
+  it('no anota la imagen de siempre', () => {
+    const data = unwrap(addGoal(createEmptyData(), FRIDAY, custom('Pintar', [1], 'custom')))
+
+    expect(data.goals[0]?.content).toStrictEqual({ kind: 'custom', title: 'Pintar' })
+  })
+
+  it('no deja repetir un nombre aunque cambie la imagen', () => {
+    const data = unwrap(addGoal(createEmptyData(), FRIDAY, custom('Pintar', [1], 'art')))
+
+    expect(addGoal(data, FRIDAY, custom('pintar', [1], 'pet'))).toEqual({
+      ok: false,
+      error: 'duplicate',
+    })
+  })
+
   it('no repinta los días anteriores', () => {
     const before = withRead()
     const data = unwrap(addGoal(before, SATURDAY, preset('water')))

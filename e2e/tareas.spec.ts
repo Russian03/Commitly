@@ -29,20 +29,20 @@ test('añadir, marcar y conservar tras volver a abrir', async ({ page, baseURL }
   const problems = await watchProblems(page, baseURL)
   await page.goto('/')
 
-  await addPreset(page, 'Leer 30 min')
+  await addPreset(page, 'Leer 20 páginas')
   await addPreset(page, 'Beber 2 L de agua')
-  await card(page, 'Leer 30 min').click()
-  await expect(card(page, 'Leer 30 min')).toHaveAttribute('aria-pressed', 'true')
+  await card(page, 'Leer 20 páginas').click()
+  await expect(card(page, 'Leer 20 páginas')).toHaveAttribute('aria-pressed', 'true')
   await expectAccessible(page)
   await expectNoSidewaysScroll(page)
 
   await page.reload()
 
-  await expect(card(page, 'Leer 30 min')).toHaveAttribute('aria-pressed', 'true')
+  await expect(card(page, 'Leer 20 páginas')).toHaveAttribute('aria-pressed', 'true')
   await expect(card(page, 'Beber 2 L de agua')).toHaveAttribute('aria-pressed', 'false')
   await expect(page.locator('[data-title]')).toHaveText([
     'Beber 2 L de agua',
-    'Leer 30 min',
+    'Leer 20 páginas',
     'Añadir nueva meta',
   ])
   expect(problems).toEqual([])
@@ -104,7 +104,7 @@ test('al desplazarse, nada pasa por debajo de la barra de estado', async ({ page
   await page.evaluate(() => {
     document.documentElement.style.setProperty('--safe-area-inset-top', '40px')
   })
-  for (const name of ['Leer 30 min', 'Estudiar 1 h', 'Beber 2 L de agua']) {
+  for (const name of ['Leer 20 páginas', 'Estudiar 1 h', 'Beber 2 L de agua']) {
     await addPreset(page, name)
   }
 
@@ -119,19 +119,19 @@ test('al desplazarse, nada pasa por debajo de la barra de estado', async ({ page
 test('los días se cambian entrando en la meta y guardando', async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 640 })
   await page.goto('/')
-  await addPreset(page, 'Leer 30 min')
+  await addPreset(page, 'Leer 20 páginas')
   await button(page, 'Editar').click()
   await expectNoSidewaysScroll(page)
 
-  await card(page, 'Leer 30 min').click()
+  await card(page, 'Leer 20 páginas').click()
   await button(page, 'Lunes').click()
   await button(page, 'Guardar').click()
   await expect(title(page)).toHaveText('Editar metas')
   await page.reload()
   await button(page, 'Editar').click()
 
-  await expect(card(page, 'Leer 30 min')).toHaveAccessibleName(
-    'Leer 30 min Mar, mié, jue, vie, sáb, dom',
+  await expect(card(page, 'Leer 20 páginas')).toHaveAccessibleName(
+    'Leer 20 páginas Mar, mié, jue, vie, sáb, dom',
   )
 })
 
@@ -149,11 +149,11 @@ test('Escape cierra las páginas de una en una', async ({ page }) => {
 test('a medianoche la lista pasa al día nuevo sin tocar nada', async ({ page }) => {
   await page.clock.install({ time: new Date(2026, 10, 27, 23, 58) })
   await page.goto('/')
-  await addPreset(page, 'Leer 30 min')
-  await card(page, 'Leer 30 min').click()
-  await expect(card(page, 'Leer 30 min')).toHaveAttribute('aria-pressed', 'true')
+  await addPreset(page, 'Leer 20 páginas')
+  await card(page, 'Leer 20 páginas').click()
+  await expect(card(page, 'Leer 20 páginas')).toHaveAttribute('aria-pressed', 'true')
 
   await page.clock.runFor('03:00')
 
-  await expect(card(page, 'Leer 30 min')).toHaveAttribute('aria-pressed', 'false')
+  await expect(card(page, 'Leer 20 páginas')).toHaveAttribute('aria-pressed', 'false')
 })
