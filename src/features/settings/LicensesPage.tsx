@@ -12,6 +12,8 @@ export function LicensesPage() {
   return (
     <PageScreen title={t('licenses.title')}>
       <p className={styles.intro}>{t('licenses.intro')}</p>
+      {/* Lo exigen las condiciones de Kling AI: indicar que las ilustraciones son suyas. */}
+      <p className={styles.intro}>{t('licenses.illustrations')}</p>
       <ul className={styles.list}>
         {LICENSES.map(({ name, version, license, text }) => (
           <li key={name}>
