@@ -2,10 +2,15 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools">
 
-    <!-- Sin permisos a propósito: ni siquiera INTERNET. Los datos no salen del dispositivo.
-         La línea «remove» impide que una dependencia lo añada. -->
+    <!-- Sin INTERNET a propósito: los datos no salen del dispositivo. Los únicos permisos son los de
+         las notificaciones locales, que llegan con su plugin. Las líneas «remove» impiden que una
+         dependencia añada otros. -->
     <uses-permission
         android:name="android.permission.INTERNET"
+        tools:node="remove" />
+    <!-- Los recordatorios no necesitan sonar al minuto exacto. -->
+    <uses-permission
+        android:name="android.permission.SCHEDULE_EXACT_ALARM"
         tools:node="remove" />
 
     <application
@@ -38,5 +43,16 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
+
+        <receiver
+            android:name=".GoalsWidget"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/goals_widget_info" />
+        </receiver>
     </application>
 </manifest>

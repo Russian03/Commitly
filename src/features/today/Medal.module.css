@@ -27,12 +27,14 @@
 
 .medal svg[data-level='3'] {
   --medal-body: var(--color-level-3);
-  --medal-star: var(--color-bg);
+  --medal-star: var(--color-level-1);
+  --medal-star-fill: var(--color-level-1);
 }
 
 .medal svg[data-level='4'] {
   --medal-body: var(--color-level-4);
-  --medal-star: var(--color-bg);
+  --medal-star: var(--color-level-2);
+  --medal-star-fill: var(--color-level-2);
 }
 
 .track,
@@ -63,13 +65,6 @@
 }
 
 .star {
-  fill: none;
+  fill: var(--medal-star-fill, none);
   stroke: var(--medal-star);
-}
-
-.sparkle {
-  fill: #ffd84d;
-  stroke: var(--color-title);
-  stroke-linejoin: round;
-  stroke-width: 2;
 }

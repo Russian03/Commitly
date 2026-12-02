@@ -5,6 +5,18 @@ import type { Goal, GoalId } from './goal'
 export interface DayRecord {
   readonly scheduled: readonly GoalId[]
   readonly done: readonly GoalId[]
+  /**
+   * Lo anotado hoy en las metas con cantidad, en la unidad base. El objetivo se copia del que
+   * tenía la meta ese día, para que el historial no cambie si luego se edita.
+   */
+  readonly amounts?: Readonly<Partial<Record<GoalId, Amount>>> | undefined
+  /** Cuánto cuenta cada meta ese día, solo las que no valen 1 (ver `weight.ts`). */
+  readonly weights?: Readonly<Partial<Record<GoalId, 0.5 | 1 | 2>>> | undefined
+}
+
+export interface Amount {
+  readonly value: number
+  readonly target: number
 }
 
 export type DayRecords = Readonly<Partial<Record<DayKey, DayRecord>>>

@@ -9,9 +9,14 @@ almacenamiento privado de la app. No hay cuentas ni servidores.
 
 ## Sin conexión
 
-La app no pide ningún permiso de Android, ni siquiera acceso a Internet. No recoge
-estadísticas, no muestra publicidad y desactiva el envío de métricas del motor web del
-sistema.
+La app no tiene acceso a Internet. No recoge estadísticas, no muestra publicidad y desactiva
+el envío de métricas del motor web del sistema.
+
+## Notificaciones
+
+Los recordatorios son opcionales y se programan en el propio móvil. Los únicos permisos de
+Android son los que necesitan: mostrar notificaciones, volver a programarlas al reiniciar y
+despertar el móvil un instante para publicarlas.
 
 ## Copias de seguridad
 
@@ -22,7 +27,7 @@ control. Si la desinstalas, los datos se pierden.
 ## Borrar los datos
 
 En **Ajustes**, «Borrar datos» elimina las metas, el historial y las copias de datos
-dañados. El idioma se conserva hasta que desinstales la app.
+dañados. El idioma y los recordatorios se conservan hasta que desinstales la app.
 
 ## Enlaces
 

@@ -46,6 +46,19 @@ android {
     }
 }
 
+// El widget usa los mismos dibujos que la app: se copian al compilar, sin duplicarlos en el repo.
+def widgetArt = layout.buildDirectory.dir('generated/widget-art/res')
+def copyWidgetArt = tasks.register('copyWidgetArt', Sync) {
+    from(rootProject.file('../design/illustrations')) {
+        include '*.webp'
+        // Los recursos solo admiten minúsculas: noSmoking → goal_no_smoking.
+        rename { name -> 'goal_' + name.replaceAll(/([A-Z])/, '_$1').toLowerCase(Locale.ROOT) }
+    }
+    into widgetArt.map { it.dir('drawable-nodpi') }
+}
+android.sourceSets.main.res.srcDir(widgetArt)
+tasks.named('preBuild').configure { dependsOn copyWidgetArt }
+
 dependencies {
     implementation "androidx.appcompat:appcompat:$androidxAppCompatVersion"
     implementation "androidx.coordinatorlayout:coordinatorlayout:$androidxCoordinatorLayoutVersion"

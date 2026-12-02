@@ -2,4 +2,13 @@
 <resources>
     <color name="brand">#017A38</color>
     <color name="background">#FFFFFF</color>
+    <!-- Los mismos que ui/design/tokens.css. -->
+    <color name="title">#0B5A2F</color>
+    <color name="muted">#4E7466</color>
+    <color name="outline">#D5E6DF</color>
+    <color name="level_0">#EEF8F7</color>
+    <color name="level_1">#BFE5CF</color>
+    <color name="level_2">#7CCB9C</color>
+    <color name="level_3">#33A566</color>
+    <color name="level_4">#017A38</color>
 </resources>

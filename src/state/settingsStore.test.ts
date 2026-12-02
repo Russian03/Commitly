@@ -18,7 +18,7 @@ describe('ajustes', () => {
 
     await state().load()
 
-    expect(state().settings).toEqual({ language: 'en' })
+    expect(state().settings).toEqual({ language: 'en', notifications: null })
   })
 
   it('si no se pueden leer, la app abre con los de siempre', async () => {
@@ -29,7 +29,7 @@ describe('ajustes', () => {
 
     await expect(state().load()).resolves.toBeUndefined()
 
-    expect(state().settings).toEqual({ language: 'es' })
+    expect(state().settings).toEqual({ language: 'es', notifications: null })
   })
 
   it('aplica el cambio al momento y lo guarda', async () => {
@@ -38,7 +38,7 @@ describe('ajustes', () => {
 
     state().update({ language: 'en' })
 
-    expect(state().settings).toEqual({ language: 'en' })
+    expect(state().settings).toEqual({ language: 'en', notifications: null })
     await settle()
     expect(storage.entries.get(SETTINGS_KEY)).toContain('"en"')
     expect(state().saveFailed).toBe(false)

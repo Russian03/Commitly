@@ -10,6 +10,7 @@ const goal: Goal = {
   id: 'g1',
   content: { kind: 'custom', title: 'Nadar' },
   weekdays: EVERY_DAY,
+  tracking: { mode: 'check' as const },
   removedOn: null,
 }
 

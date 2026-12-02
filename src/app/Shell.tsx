@@ -2,6 +2,7 @@ import { useCallback, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { BottomNav } from '../ui/design/BottomNav'
 import { SlidePage } from '../ui/design/SlidePage'
+import { AskReminders } from './AskReminders'
 import type { Navigation, Page, SectionId } from './navigation'
 import { closePages, goBack, goTo, openPage, START } from './navigation'
 import type { Navigator } from './navigator'
@@ -106,6 +107,7 @@ export function Shell() {
           </main>
         </SlidePage>
       ) : null}
+      <AskReminders />
     </NavigatorContext>
   )
 }

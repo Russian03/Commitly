@@ -4,12 +4,14 @@ import { useTranslation } from 'react-i18next'
 import { useNavigator } from '../../app/navigator'
 import { PageScreen } from '../../app/PageScreen'
 import type { Weekday } from '../../domain/date'
-import type { GoalContent, GoalDraft, GoalError, IllustrationId } from '../../domain/goal'
+import { PRESET_MAX_TARGET } from '../../domain/goal'
+import type { GoalContent, GoalDraft, GoalError, IllustrationId, Tracking } from '../../domain/goal'
 import { Button } from '../../ui/design/Button'
 import styles from './GoalForm.module.css'
 import { goalName } from './goalText'
 import { IllustrationPicker } from './IllustrationPicker'
 import { illustrationFor } from './illustrations'
+import { TrackingPicker } from './TrackingPicker'
 import { WeekdayPicker } from './WeekdayPicker'
 
 interface Props {
@@ -17,13 +19,24 @@ interface Props {
   readonly submitLabel: string
   readonly content: GoalContent
   readonly weekdays: readonly Weekday[]
+  readonly tracking: Tracking
+  /** Al editar, cómo se anota no se cambia. */
+  readonly modeLocked?: boolean
   /** Devuelve el motivo del rechazo, o `null` si se ha guardado. */
   readonly onSubmit: (draft: GoalDraft) => GoalError | null
   /** Acciones bajo el botón principal. */
   readonly children?: ReactNode
 }
 
-export function GoalForm({ heading, submitLabel, content, onSubmit, children, ...props }: Props) {
+export function GoalForm({
+  heading,
+  submitLabel,
+  content,
+  onSubmit,
+  children,
+  modeLocked = false,
+  ...props
+}: Props) {
   const { t } = useTranslation()
   const navigator = useNavigator()
   const [title, setTitle] = useState(content.kind === 'custom' ? content.title : '')
@@ -31,6 +44,7 @@ export function GoalForm({ heading, submitLabel, content, onSubmit, children, ..
     (content.kind === 'custom' ? content.image : undefined) ?? 'custom',
   )
   const [weekdays, setWeekdays] = useState(props.weekdays)
+  const [tracking, setTracking] = useState(props.tracking)
   const [error, setError] = useState<GoalError | null>(null)
   const id = useId()
   const errorId = `${id}-error`
@@ -41,7 +55,7 @@ export function GoalForm({ heading, submitLabel, content, onSubmit, children, ..
 
   const submit = (event: SyntheticEvent) => {
     event.preventDefault()
-    const draft: GoalDraft = { content: chosen, weekdays }
+    const draft: GoalDraft = { content: chosen, tracking, weekdays }
     const rejected = onSubmit(draft)
     if (rejected) setError(rejected)
     else navigator.close()
@@ -76,6 +90,16 @@ export function GoalForm({ heading, submitLabel, content, onSubmit, children, ..
         {content.kind === 'custom' ? (
           <IllustrationPicker selected={image} onChange={setImage} />
         ) : null}
+        <TrackingPicker
+          tracking={tracking}
+          onChange={(next) => {
+            setTracking(next)
+            setError(null)
+          }}
+          modeLocked={modeLocked || content.kind === 'preset'}
+          freeUnit={content.kind === 'custom'}
+          maxTarget={content.kind === 'preset' ? PRESET_MAX_TARGET[content.preset] : undefined}
+        />
         <WeekdayPicker
           selected={weekdays}
           onChange={(selected) => {

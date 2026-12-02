@@ -8,11 +8,9 @@ import { Screen } from '../../ui/design/Screen'
 import { Strip } from '../../ui/design/Strip'
 import { Tile } from '../../ui/design/Tile'
 import { ScreenTitle, Section } from '../../ui/design/Titles'
-import { Celebration } from './Celebration'
 import { GoalStrip } from './GoalStrip'
 import { Medal } from './Medal'
 import { Milestones, PerfectStreak } from './PerfectDays'
-import { ringSeconds } from './ringTiming'
 import styles from './TodayScreen.module.css'
 
 /** El dato pequeño bajo la medalla. */
@@ -39,9 +37,7 @@ export function TodayScreen() {
       <ScreenTitle>{t('today.title')}</ScreenTitle>
       <div className={styles.content}>
         <Tile title={t(`today.state.${state}`)} meta={dayDetail(award, t)}>
-          <Medal level={day.level} perfect={day.perfect} done={day.done} total={day.total} />
-          {/* La fiesta empieza cuando el anillo termina de llenarse. */}
-          {day.perfect ? <Celebration delay={ringSeconds(day.done)} /> : null}
+          <Medal level={day.level} done={day.done} total={day.total} />
         </Tile>
 
         <div className={styles.strips}>

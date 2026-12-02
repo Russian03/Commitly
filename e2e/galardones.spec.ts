@@ -23,30 +23,27 @@ const expectNoSidewaysScroll = async (page: Page) => {
   expect(overflow).toBe(0)
 }
 
-test('al completar el día se celebra y suben las rachas', async ({ page, baseURL }) => {
+test('al completar el día suben las rachas', async ({ page, baseURL }) => {
   const problems = await watchProblems(page, baseURL)
   await page.goto('/')
-  await addPreset(page, 'Leer 20 páginas')
-  await addPreset(page, 'Beber 2 L de agua')
-  await card(page, 'Leer 20 páginas').click()
+  await addPreset(page, 'Seguir la dieta')
+  await addPreset(page, 'Tareas de casa')
+  await card(page, 'Seguir la dieta').click()
   await button(page, 'Hoy').click()
   await expect(page.getByText('1 de 2 metas · +10 puntos mañana a las 8:00')).toBeVisible()
-  await expect(page.getByTestId('celebration')).toHaveCount(0)
   await expectAccessible(page)
 
   await button(page, 'Tareas').click()
-  await card(page, 'Beber 2 L de agua').click()
+  await card(page, 'Tareas de casa').click()
   await button(page, 'Hoy').click()
 
-  await expect(page.getByTestId('celebration')).toHaveCount(1)
-  await expect(page.getByTestId('celebration')).toHaveCount(0)
   await expect(page.getByRole('heading', { name: 'Día perfecto', exact: true })).toBeVisible()
   await expect(page.getByRole('heading', { name: '1 día perfecto seguido' })).toBeVisible()
   await expect(page.getByRole('heading', { level: 3 })).toHaveCount(2)
   await expect(page.getByRole('progressbar')).toHaveAttribute('aria-valuenow', '0')
   await expectAccessible(page)
 
-  const strip = page.getByRole('button', { name: /^Leer 20 páginas / })
+  const strip = page.getByRole('button', { name: /^Seguir la dieta / })
   await strip.click()
   await expect(strip).toHaveAttribute('aria-expanded', 'true')
   const unlockable = page.locator('[data-strip]', { has: strip }).getByText('10 días seguidos')
@@ -63,8 +60,8 @@ test('a las 8:00 empieza el día y una ventana suma los puntos de ayer al nivel'
 }) => {
   await page.clock.install({ time: new Date(2026, 10, 27, 23, 0) })
   await page.goto('/')
-  await addPreset(page, 'Leer 20 páginas')
-  await card(page, 'Leer 20 páginas').click()
+  await addPreset(page, 'Seguir la dieta')
+  await card(page, 'Seguir la dieta').click()
 
   // Hasta las 7:59 sigue siendo el día de ayer, ya cumplido.
   await page.clock.fastForward('08:59:50')
@@ -83,21 +80,9 @@ test('a las 8:00 empieza el día y una ventana suma los puntos de ayer al nivel'
   await dialog.getByRole('button', { name: 'Volver' }).click()
 
   await expect(dialog).toHaveCount(0)
-  await expect(card(page, 'Leer 20 páginas')).toHaveAttribute('aria-pressed', 'false')
+  await expect(card(page, 'Seguir la dieta')).toHaveAttribute('aria-pressed', 'false')
   await button(page, 'Hoy').click()
   await expect(page.getByText('15 puntos', { exact: true })).toBeVisible()
-})
-
-test('no hay celebración animada si el móvil pide reducir el movimiento', async ({ page }) => {
-  await page.emulateMedia({ reducedMotion: 'reduce' })
-  await page.goto('/')
-  await addPreset(page, 'Leer 20 páginas')
-  await card(page, 'Leer 20 páginas').click()
-
-  await button(page, 'Hoy').click()
-
-  await expect(page.getByRole('heading', { name: 'Día perfecto', exact: true })).toBeVisible()
-  await expect(page.getByTestId('celebration')).toHaveCount(0)
 })
 
 test('cabe en un móvil estrecho en los dos estados', async ({ page }) => {
@@ -109,7 +94,7 @@ test('cabe en un móvil estrecho en los dos estados', async ({ page }) => {
   await expectAccessible(page)
 
   await button(page, 'Tareas').click()
-  for (const name of ['Leer 20 páginas', 'Estudiar 1 h', 'Meditar 10 min'])
+  for (const name of ['Seguir la dieta', 'Hacer skincare', 'Escribir el diario'])
     await addPreset(page, name)
   await button(page, 'Hoy').click()
 

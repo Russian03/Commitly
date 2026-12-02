@@ -1,7 +1,8 @@
-import type { AppData } from './appData'
+import type { AppData, DayRecord } from './appData'
 import { dayEntries } from './appData'
 import type { DayKey } from './date'
 import { addDays, toDayKey } from './date'
+import { weightSum } from './weight'
 
 /** Hora a la que empieza cada día: hasta entonces siguen las metas del día anterior. */
 export const DAY_START_HOUR = 8
@@ -11,9 +12,14 @@ const PERFECT_BONUS_PER_GOAL = 5
 /** Subir del nivel L al L+1 cuesta `LEVEL_STEP × L` puntos. */
 const LEVEL_STEP = 100
 
+/** `done` y `total` son sumas de pesos: una meta normal vale 1. */
 export function dayPoints(done: number, total: number): number {
   const bonus = total > 0 && done === total ? total * PERFECT_BONUS_PER_GOAL : 0
-  return done * POINTS_PER_GOAL + bonus
+  return Math.round(done * POINTS_PER_GOAL + bonus)
+}
+
+export function recordPoints(record: DayRecord): number {
+  return dayPoints(weightSum(record.done, record), weightSum(record.scheduled, record))
 }
 
 /** El día de la app en este momento: de madrugada todavía es el de ayer. */
@@ -26,7 +32,7 @@ export function appDay(now: Date): DayKey {
 export function totalPoints(data: AppData, through: DayKey): number {
   return dayEntries(data.days)
     .filter(([day]) => day <= through)
-    .reduce((sum, [, { done, scheduled }]) => sum + dayPoints(done.length, scheduled.length), 0)
+    .reduce((sum, [, record]) => sum + recordPoints(record), 0)
 }
 
 export interface LevelProgress {

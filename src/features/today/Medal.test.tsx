@@ -6,7 +6,7 @@ import { Medal } from './Medal'
 function ring(done: number, total: number) {
   const { container } = render(
     <LazyMotion features={domMax} strict>
-      <Medal level={0} perfect={done === total && total > 0} done={done} total={total} />
+      <Medal level={0} done={done} total={total} />
     </LazyMotion>,
   )
   const paths = (name: string) =>

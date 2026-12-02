@@ -56,7 +56,6 @@ const achievementRows = (title: string) =>
   within(strip(title))
     .getAllByRole('listitem')
     .map((item) => item.textContent)
-const celebration = () => screen.queryByTestId('celebration')
 
 describe('galardón de hoy', () => {
   it('sin metas explica dónde añadirlas', async () => {
@@ -75,7 +74,6 @@ describe('galardón de hoy', () => {
     await showAwards(app)
 
     expect(tile('Día libre')).toHaveTextContent('Hoy no toca ninguna meta.')
-    expect(celebration()).not.toBeInTheDocument()
   })
 
   it('sin nada marcado está por empezar', async () => {
@@ -88,7 +86,6 @@ describe('galardón de hoy', () => {
     await openAwards(3, 5)
 
     expect(tile('En marcha')).toHaveTextContent('3 de 5 metas · +30 puntos mañana a las 8:00')
-    expect(celebration()).not.toBeInTheDocument()
   })
 
   it('habla en singular cuando solo hay una meta', async () => {
@@ -103,25 +100,10 @@ describe('galardón de hoy', () => {
     expect(screen.queryByText(/verde/i)).not.toBeInTheDocument()
   })
 
-  it('celebra el día perfecto', async () => {
+  it('reconoce el día perfecto', async () => {
     await openAwards(2, 2)
 
     expect(tile('Día perfecto')).toHaveTextContent('2 de 2 metas · +30 puntos mañana a las 8:00')
-    expect(celebration()).toBeInTheDocument()
-  })
-
-  it('no celebra con animación si el móvil pide reducir el movimiento', async () => {
-    vi.stubGlobal('matchMedia', (query: string) => ({
-      matches: query.includes('reduce'),
-      addEventListener: vi.fn(),
-      removeEventListener: vi.fn(),
-      addListener: vi.fn(),
-      removeListener: vi.fn(),
-    }))
-    await openAwards(1, 1)
-
-    expect(tile('Día perfecto')).toBeInTheDocument()
-    expect(celebration()).not.toBeInTheDocument()
   })
 })
 
@@ -184,8 +166,8 @@ describe('metas', () => {
     await openAwards(1, 2)
 
     expect(goalTitles()).toEqual([
-      expect.stringMatching(/^Estudiar 1 h\s*1 día seguido$/),
-      expect.stringMatching(/^Leer 20 páginas\s*Sin racha todavía$/),
+      expect.stringMatching(/^Estudiar\s*1 día seguido$/),
+      expect.stringMatching(/^Leer\s*Sin racha todavía$/),
     ])
   })
 
@@ -215,21 +197,21 @@ describe('metas', () => {
     await showAwards(app)
 
     expect(goalTitles()).toEqual([
-      expect.stringMatching(/^Estudiar 1 h\s*2 días seguidos$/),
-      expect.stringMatching(/^Leer 20 páginas\s*Sin racha todavía$/),
+      expect.stringMatching(/^Estudiar\s*2 días seguidos$/),
+      expect.stringMatching(/^Leer\s*Sin racha todavía$/),
     ])
   })
 
   it('al tocar una tira se despliegan sus logros y se vuelven a recoger', async () => {
     await openAwards(1, 1)
-    const button = toggle('Leer 20 páginas')
+    const button = toggle('Leer')
     expect(button).toHaveAttribute('aria-expanded', 'false')
-    expect(within(strip('Leer 20 páginas')).queryByRole('list')).not.toBeInTheDocument()
+    expect(within(strip('Leer')).queryByRole('list')).not.toBeInTheDocument()
 
     await userEvent.click(button)
 
     expect(button).toHaveAttribute('aria-expanded', 'true')
-    const rows = achievementRows('Leer 20 páginas')
+    const rows = achievementRows('Leer')
     expect(rows).toHaveLength(6)
     expect(rows[0]).toBe('10 días seguidos 1 de 10 +100 puntos')
     expect(rows[1]).toBe('25 días seguidos Pendiente +250 puntos')
@@ -238,7 +220,7 @@ describe('metas', () => {
     await userEvent.click(button)
 
     expect(button).toHaveAttribute('aria-expanded', 'false')
-    expect(within(strip('Leer 20 páginas')).queryByRole('list')).not.toBeInTheDocument()
+    expect(within(strip('Leer')).queryByRole('list')).not.toBeInTheDocument()
   })
 })
 
@@ -273,8 +255,8 @@ describe('reto de días perfectos', () => {
     // 15 puntos del día, 100 del logro de la meta y 200 del de días perfectos.
     expect(tile('Día perfecto')).toHaveTextContent('+315 puntos mañana a las 8:00')
     expect(strip('25 días perfectos')).toHaveTextContent('Faltan 15 · +500 puntos')
-    await userEvent.click(toggle('Leer 20 páginas'))
-    expect(achievementRows('Leer 20 páginas')[0]).toBe('10 días seguidos Conseguido +100 puntos')
+    await userEvent.click(toggle('Leer'))
+    expect(achievementRows('Leer')[0]).toBe('10 días seguidos Conseguido +100 puntos')
     expect(strip('Nivel 2')).toHaveTextContent('135 puntos')
 
     app.goTo(37, 8)

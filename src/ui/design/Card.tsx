@@ -7,21 +7,25 @@ interface Props {
   readonly title: string
   /** Presente solo en las tarjetas que se marcan. */
   readonly checked?: boolean
+  /** La tarjeta abre una ventana en vez de marcarse: se anuncia como botón, no como interruptor. */
+  readonly opens?: boolean
   readonly disabled?: boolean
   readonly onClick: () => void
 }
 
 /** Ilustración sobre menta, dato pequeño y título, como una ficha. */
-export function Card({ image, meta, title, checked, disabled, onClick }: Props) {
+export function Card({ image, meta, title, checked, opens, disabled, onClick }: Props) {
   return (
     <div>
-      <ClickSpark active={checked === false}>
+      <ClickSpark active={!opens && checked === false}>
         <button
           type="button"
           className={styles.main}
           onClick={onClick}
           disabled={disabled}
-          aria-pressed={checked}
+          aria-pressed={opens ? undefined : checked}
+          data-done={opens && checked ? '' : undefined}
+          aria-haspopup={opens ? 'dialog' : undefined}
         >
           <span className={styles.art}>
             <img src={image} alt="" draggable={false} />

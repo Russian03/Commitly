@@ -1,8 +1,9 @@
 import { describe, expect, it } from 'vitest'
-import { addGoal, removeGoal, toggleGoal, updateGoal } from './actions'
+import { addGoal, logAmount, removeGoal, toggleGoal, updateGoal } from './actions'
 import type { AppData } from './appData'
 import { createEmptyData } from './appData'
-import { MAX_GOALS_PER_DAY } from './goal'
+import type { Tracking } from './goal'
+import { MAX_GOALS_PER_DAY, PRESET_TRACKING } from './goal'
 import { reconcile } from './history'
 import { custom, preset, record, unwrap } from './testing'
 
@@ -32,6 +33,7 @@ describe('addGoal', () => {
     expect(data.goals[0]).toEqual({
       id: 'g1',
       content: { kind: 'custom', title: 'Pintar' },
+      tracking: { mode: 'check' },
       weekdays: [1, 5],
       removedOn: null,
     })
@@ -245,5 +247,172 @@ describe('updateGoal', () => {
       ok: false,
       error: 'not-found',
     })
+  })
+})
+
+describe('metas con cantidad', () => {
+  const WATER: Tracking = { mode: 'dial', unit: 'ml', target: 2000, step: 50 }
+  const withWater = (tracking: Tracking = WATER): AppData =>
+    unwrap(addGoal(createEmptyData(), FRIDAY, { ...custom('Agua'), tracking }))
+
+  it('las de ejemplo se crean con su forma de anotarse', () => {
+    const data = unwrap(
+      addGoal(createEmptyData(), FRIDAY, { ...preset('run'), tracking: undefined }),
+    )
+
+    expect(data.goals[0]?.tracking).toEqual(PRESET_TRACKING.run)
+  })
+
+  it('suma lo anotado y la cumple al llegar al objetivo', () => {
+    const half = unwrap(logAmount(withWater(), FRIDAY, 'g1', { kind: 'add', value: 1250 }))
+    expect(half.days[FRIDAY]).toEqual({
+      scheduled: ['g1'],
+      done: [],
+      amounts: { g1: { value: 1250, target: 2000 } },
+    })
+
+    const full = unwrap(logAmount(half, FRIDAY, 'g1', { kind: 'add', value: 750 }))
+    expect(full.days[FRIDAY]?.done).toEqual(['g1'])
+    expect(full.days[FRIDAY]?.amounts?.g1?.value).toBe(2000)
+  })
+
+  it('deja de estar cumplida si se baja del objetivo', () => {
+    const full = unwrap(logAmount(withWater(), FRIDAY, 'g1', { kind: 'set', value: 2500 }))
+    const less = unwrap(logAmount(full, FRIDAY, 'g1', { kind: 'add', value: -600 }))
+
+    expect(less.days[FRIDAY]?.done).toEqual([])
+    expect(less.days[FRIDAY]?.amounts?.g1?.value).toBe(1400)
+  })
+
+  it('no baja de cero y borra el registro al vaciarla', () => {
+    const some = unwrap(logAmount(withWater(), FRIDAY, 'g1', { kind: 'add', value: 300 }))
+    const none = unwrap(logAmount(some, FRIDAY, 'g1', { kind: 'add', value: -900 }))
+
+    expect(none.days[FRIDAY]).toEqual({ scheduled: ['g1'], done: [] })
+  })
+
+  it('no hace trampas con decimales', () => {
+    const run: Tracking = { mode: 'count', unit: 'km', target: 5, step: 0.5 }
+    let data = withWater(run)
+    data = unwrap(logAmount(data, FRIDAY, 'g1', { kind: 'add', value: 0.1 }))
+    data = unwrap(logAmount(data, FRIDAY, 'g1', { kind: 'add', value: 0.2 }))
+
+    expect(data.days[FRIDAY]?.amounts?.g1?.value).toBe(0.3)
+  })
+
+  it('el objetivo de ese día no cambia si luego se edita la meta, salvo hoy', () => {
+    const logged = unwrap(logAmount(withWater(), FRIDAY, 'g1', { kind: 'add', value: 1500 }))
+    const edited = unwrap(
+      updateGoal(logged, FRIDAY, 'g1', {
+        ...custom('Agua'),
+        tracking: { ...WATER, target: 1500 },
+      }),
+    )
+
+    expect(edited.days[FRIDAY]?.done).toEqual(['g1'])
+    expect(edited.days[FRIDAY]?.amounts?.g1?.target).toBe(1500)
+  })
+
+  it('el día siguiente empieza sin lo anotado y deja el anterior igual', () => {
+    const logged = unwrap(logAmount(withWater(), FRIDAY, 'g1', { kind: 'add', value: 500 }))
+    const next = unwrap(logAmount(logged, SATURDAY, 'g1', { kind: 'add', value: 250 }))
+
+    expect(next.days[FRIDAY]?.amounts?.g1?.value).toBe(500)
+    expect(next.days[SATURDAY]?.amounts?.g1?.value).toBe(250)
+  })
+
+  it('quitar la meta borra lo anotado de hoy', () => {
+    const logged = unwrap(logAmount(withWater(), FRIDAY, 'g1', { kind: 'add', value: 500 }))
+    const removed = unwrap(removeGoal(logged, FRIDAY, 'g1'))
+
+    expect(removed.days[FRIDAY]?.amounts).toBeUndefined()
+  })
+
+  it('rechaza lo que no encaja', () => {
+    const data = withWater()
+
+    expect(logAmount(data, FRIDAY, 'g9', { kind: 'add', value: 1 })).toEqual({
+      ok: false,
+      error: 'not-found',
+    })
+    expect(logAmount(withRead(), FRIDAY, 'g1', { kind: 'add', value: 1 })).toEqual({
+      ok: false,
+      error: 'wrong-mode',
+    })
+    expect(logAmount(data, FRIDAY, 'g1', { kind: 'add', value: Number.NaN })).toEqual({
+      ok: false,
+      error: 'wrong-mode',
+    })
+    expect(toggleGoal(data, FRIDAY, 'g1')).toEqual({ ok: false, error: 'wrong-mode' })
+  })
+
+  it('rechaza objetivos y saltos que no valen', () => {
+    for (const bad of [
+      { ...WATER, target: 0 },
+      { ...WATER, target: 1e9 },
+      { ...WATER, target: Number.NaN },
+    ] as const) {
+      expect(addGoal(createEmptyData(), FRIDAY, { ...custom('Agua'), tracking: bad })).toEqual({
+        ok: false,
+        error: 'bad-tracking',
+      })
+    }
+  })
+
+  it('el salto sale del objetivo y no de lo que se mande', () => {
+    const data = unwrap(
+      addGoal(createEmptyData(), FRIDAY, { ...custom('Agua'), tracking: { ...WATER, step: 7 } }),
+    )
+
+    expect(data.goals[0]?.tracking).toMatchObject({ step: 50 })
+  })
+
+  it('un tope se cumple al anotar igual o menos, también cero', () => {
+    const social = unwrap(
+      addGoal(createEmptyData(), FRIDAY, { ...preset('social'), tracking: undefined }),
+    )
+    expect(social.goals[0]?.tracking).toMatchObject({ limit: true, target: 90 })
+
+    const calm = unwrap(logAmount(social, FRIDAY, 'g1', { kind: 'set', value: 0 }))
+    expect(calm.days[FRIDAY]?.done).toEqual(['g1'])
+
+    const over = unwrap(logAmount(calm, FRIDAY, 'g1', { kind: 'set', value: 120 }))
+    // No se puede anotar más que el tope.
+    expect(over.days[FRIDAY]?.amounts?.g1?.value).toBe(90)
+  })
+
+  it('no anota más de lo que se había propuesto', () => {
+    const data = unwrap(logAmount(withWater(), FRIDAY, 'g1', { kind: 'set', value: 9999 }))
+
+    expect(data.days[FRIDAY]?.amounts?.g1?.value).toBe(2000)
+  })
+
+  it('el tope de las redes no se puede subir de 1 h 30', () => {
+    const social = { ...preset('social'), tracking: { ...PRESET_TRACKING.social, target: 120 } }
+
+    expect(addGoal(createEmptyData(), FRIDAY, social)).toEqual({
+      ok: false,
+      error: 'bad-tracking',
+    })
+  })
+
+  it('no deja pasar de marcar a contar al editar', () => {
+    expect(
+      updateGoal(withWater(), FRIDAY, 'g1', { ...custom('Agua'), tracking: { mode: 'check' } }),
+    ).toEqual({
+      ok: false,
+      error: 'bad-tracking',
+    })
+  })
+
+  it('puede cambiar de km a millas sin tocar lo anotado', () => {
+    const run: Tracking = { mode: 'count', unit: 'km', target: 5, step: 0.5 }
+    const logged = unwrap(logAmount(withWater(run), FRIDAY, 'g1', { kind: 'add', value: 3 }))
+    const miles = unwrap(
+      updateGoal(logged, FRIDAY, 'g1', { ...custom('Agua'), tracking: { ...run, unit: 'mi' } }),
+    )
+
+    expect(miles.goals[0]?.tracking).toMatchObject({ unit: 'mi', target: 5 })
+    expect(miles.days[FRIDAY]?.amounts?.g1?.value).toBe(3)
   })
 })

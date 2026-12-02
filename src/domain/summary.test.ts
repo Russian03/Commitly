@@ -7,6 +7,7 @@ describe('summarizeDay', () => {
     expect(summarizeDay(record(['g1', 'g2'], ['g1', 'g2']))).toEqual({
       total: 2,
       done: 2,
+      weight: 2,
       level: 1,
       points: 30,
       perfect: true,
@@ -18,6 +19,7 @@ describe('summarizeDay', () => {
     expect(summarizeDay(record([]))).toEqual({
       total: 0,
       done: 0,
+      weight: 0,
       level: 0,
       points: 0,
       perfect: false,

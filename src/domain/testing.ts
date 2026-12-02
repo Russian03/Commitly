@@ -16,7 +16,8 @@ export function record(scheduled: GoalId[], done: GoalId[] = []): DayRecord {
 }
 
 export function preset(id: PresetId, weekdays: readonly Weekday[] = EVERY_DAY): GoalDraft {
-  return { content: { kind: 'preset', preset: id }, weekdays }
+  // Para probar con metas que se marcan, aunque el de ejemplo tenga cantidad.
+  return { content: { kind: 'preset', preset: id }, tracking: { mode: 'check' }, weekdays }
 }
 
 export function custom(

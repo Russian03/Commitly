@@ -80,36 +80,25 @@ function Ring({ done, total }: RingProps) {
 
 interface Props extends RingProps {
   readonly level: ColorLevel
-  readonly perfect: boolean
 }
 
 /** La medalla del día: se vuelve más verde cuanto más alto es el nivel. */
-export function Medal({ level, perfect, done, total }: Props) {
+export function Medal({ level, done, total }: Props) {
   return (
     <div className={styles.medal}>
       {/* Adorno: el texto de la ficha ya dice cómo va el día. */}
       <svg viewBox="0 0 220 220" data-level={level} aria-hidden="true" focusable="false">
         <Ring done={done} total={total} />
-        <m.g
-          // Con el día completo, la medalla salta cuando el anillo se cierra.
-          animate={perfect ? { scale: [1, 1.18, 1], rotate: [0, -10, 0] } : {}}
-          transition={{ delay: ringSeconds(done), duration: 0.5 }}
-        >
+        <g>
           {/* El mismo galardón de la barra, en grande. */}
           <g className={styles.drawing} transform={PLACE}>
-            {AWARD.ribbons.map((d) => (
+            {AWARD.joinedRibbons.map((d) => (
               <path key={d} className={styles.face} d={`${d} Z`} />
             ))}
             <circle className={styles.face} {...AWARD.disc} />
             <path className={styles.star} d={AWARD.star} />
           </g>
-        </m.g>
-        {perfect ? (
-          <g className={styles.sparkle}>
-            <path d="M164 56 Q166.3 65.7 176 68 Q166.3 70.3 164 80 Q161.7 70.3 152 68 Q161.7 65.7 164 56 Z" />
-            <path d="M52 78 Q53.5 84.5 60 86 Q53.5 87.5 52 94 Q50.5 87.5 44 86 Q50.5 84.5 52 78 Z" />
-          </g>
-        ) : null}
+        </g>
       </svg>
     </div>
   )

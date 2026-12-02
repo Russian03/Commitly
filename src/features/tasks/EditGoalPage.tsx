@@ -39,6 +39,8 @@ export function EditGoalPage({ id }: { readonly id: GoalId }) {
       submitLabel={t('form.save')}
       content={goal.content}
       weekdays={goal.weekdays}
+      tracking={goal.tracking}
+      modeLocked
       // Si ya se ha quitado, «Guardar» solo cierra.
       onSubmit={(draft) => (current ? updateGoal(id, draft) : null)}
     >

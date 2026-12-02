@@ -7,8 +7,8 @@ const en = createI18n('en')
 
 describe('goalName', () => {
   it('traduce las metas de ejemplo', () => {
-    expect(goalName({ kind: 'preset', preset: 'water' }, es.t)).toBe('Beber 2 L de agua')
-    expect(goalName({ kind: 'preset', preset: 'water' }, en.t)).toBe('Drink 2 L of water')
+    expect(goalName({ kind: 'preset', preset: 'water' }, es.t)).toBe('Beber agua')
+    expect(goalName({ kind: 'preset', preset: 'water' }, en.t)).toBe('Drink water')
   })
 
   it('respeta el nombre de las propias', () => {

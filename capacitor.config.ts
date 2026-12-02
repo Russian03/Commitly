@@ -12,6 +12,7 @@ const config: CapacitorConfig = {
     minWebViewVersion: 89,
   },
   plugins: {
+    LocalNotifications: { smallIcon: 'ic_stat_commitly', iconColor: '#017a38' },
     // Iconos oscuros sobre el fondo blanco y márgenes seguros como variables CSS.
     SystemBars: { style: 'LIGHT', initialViewportFitValueHint: 'cover' },
   },

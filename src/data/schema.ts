@@ -4,14 +4,16 @@ import { parseDayKey, WEEKDAYS } from '../domain/date'
 import type { GoalId } from '../domain/goal'
 import {
   ILLUSTRATION_IDS,
+  MAX_AMOUNT,
   MAX_GOALS_PER_DAY,
   normalizeTitle,
   PRESET_IDS,
   titleError,
 } from '../domain/goal'
+import { UNIT_IDS } from '../domain/units'
 import { z } from './zod'
 
-export const SCHEMA_VERSION = 3
+export const SCHEMA_VERSION = 4
 
 const dayKey = z.custom<DayKey>((value) => typeof value === 'string' && parseDayKey(value) !== null)
 
@@ -39,16 +41,46 @@ const weekdays = z
   .min(1)
   .refine((days) => days.every((day, index) => (days[index - 1] ?? 0) < day))
 
+const amountValue = z.number().min(0).max(MAX_AMOUNT)
+
+const tracking = z.discriminatedUnion('mode', [
+  z.strictObject({ mode: z.literal('check') }),
+  z.strictObject({
+    mode: z.enum(['count', 'dial']),
+    unit: z.enum(UNIT_IDS),
+    target: amountValue.refine((value) => value > 0),
+    step: amountValue.refine((value) => value > 0),
+    limit: z.literal(true).optional(),
+  }),
+])
+
 const goal = z.strictObject({
   id: goalId,
   content,
+  tracking,
   weekdays,
   removedOn: dayKey.nullable(),
 })
 
+const amounts = z.record(
+  goalId,
+  z.strictObject({ value: amountValue, target: amountValue.refine((value) => value > 0) }),
+)
+
+const weights = z.record(goalId, z.literal([0.5, 1, 2]))
+
 const dayRecord = z
-  .strictObject({ scheduled: goalIds, done: goalIds })
-  .refine(({ scheduled, done }) => done.every((id) => scheduled.includes(id)))
+  .strictObject({
+    scheduled: goalIds,
+    done: goalIds,
+    amounts: amounts.optional(),
+    weights: weights.optional(),
+  })
+  .refine(
+    ({ scheduled, done, amounts: logged, weights: weighed }) =>
+      done.every((id) => scheduled.includes(id)) &&
+      Object.keys({ ...logged, ...weighed }).every((id) => scheduled.includes(id as GoalId)),
+  )
 
 /** Lo mínimo para saber con qué versión se guardó un documento. */
 export const headerSchema = z.looseObject({ schemaVersion: z.int().min(1) })

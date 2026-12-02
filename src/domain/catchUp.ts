@@ -5,7 +5,7 @@ import type { DayKey } from './date'
 import { addDays } from './date'
 import { experience } from './experience'
 import type { GoalId } from './goal'
-import { dayPoints, levelCost, levelProgress, levelStart } from './points'
+import { levelCost, levelProgress, levelStart, recordPoints } from './points'
 import { goalRun, perfectRun } from './runs'
 
 /** Un trozo de lo que se suma al nivel, en el orden en que se enseña. */
@@ -41,8 +41,7 @@ const reached = (previous: number, current: number): number | undefined =>
 export function catchUp(data: AppData, seen: DayKey | null, through: DayKey): CatchUp | null {
   const days = recordedDays(data).filter((day) => (seen === null || day > seen) && day <= through)
   const fromDays = days.map((day) => {
-    const { done, scheduled } = data.days[day] ?? { done: [], scheduled: [] }
-    return dayPoints(done.length, scheduled.length)
+    return recordPoints(data.days[day] ?? { done: [], scheduled: [] })
   })
   const segments: Segment[] = []
   const withPoints = fromDays.filter((points) => points > 0)

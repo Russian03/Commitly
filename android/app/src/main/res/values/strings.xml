@@ -1,4 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">Commitly</string>
+    <string name="widget_description">Tus últimas semanas y lo que falta hoy</string>
+    <string name="widget_open">Abre Commitly</string>
+    <string name="widget_history">Tus últimas semanas</string>
+    <string name="widget_pending">Metas pendientes</string>
+    <string name="widget_done">Todo cumplido</string>
 </resources>

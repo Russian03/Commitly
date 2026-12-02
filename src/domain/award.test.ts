@@ -12,6 +12,7 @@ const goal = (id: GoalId, removedOn: Goal['removedOn'] = null): Goal => ({
   id,
   content: { kind: 'custom', title: id },
   weekdays: EVERY_DAY,
+  tracking: { mode: 'check' as const },
   removedOn,
 })
 

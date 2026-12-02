@@ -18,6 +18,44 @@
     "add": "Add new goal",
     "done": "Done"
   },
+  "units": {
+    "km": "km",
+    "mi": "miles",
+    "ml": "ml",
+    "min": "min",
+    "pages": "pages",
+    "pieces": "pieces",
+    "times": "times",
+    "l": "L",
+    "h": "h",
+    "m": "m"
+  },
+  "tracking": {
+    "mode": "How it's logged",
+    "modes": {
+      "check": "Check",
+      "amount": "Amount"
+    },
+    "target": "Target",
+    "limit": "Limit",
+    "invalid": "Enter a number above zero, up to {{max}}.",
+    "less": "Down 5",
+    "more": "Up 5"
+  },
+  "amount": {
+    "progress": "{{value}} of {{target}}",
+    "close": "Done",
+    "dial": "Amount to log",
+    "total": "Today's total",
+    "unit": "Unit",
+    "limit": "{{value}} · max {{target}}",
+    "less": "Less",
+    "more": "More",
+    "max": "Maximum: {{value}}",
+    "add": "Add",
+    "remove": "Remove",
+    "cancel": "Cancel"
+  },
   "today": {
     "title": "Awards",
     "state": {
@@ -59,6 +97,10 @@
     "partial": "{{value}} of {{target}}"
   },
   "year": {
+    "goal": {
+      "done": "Done",
+      "notDone": "Not done"
+    },
     "title": "Year {{year}}",
     "days": "Days of {{year}}",
     "previous": "Previous year",
@@ -72,8 +114,7 @@
     "less": "Less",
     "more": "More",
     "scale": {
-      "limited_one": "With {{count}} goal, today tops out at green {{ceiling}} of 4.",
-      "limited_other": "With {{count}} goals, today tops out at green {{ceiling}} of 4.",
+      "limited": "Today's maximum is green {{ceiling}} of 4.",
       "reachable": "You can reach the deepest green today.",
       "reached": "Deepest green reached."
     },
@@ -111,15 +152,15 @@
   },
   "goals": {
     "presets": {
-      "read": "Read 20 pages",
-      "study": "Study 1 h",
-      "exercise": "Exercise 30 min",
+      "read": "Read",
+      "study": "Study",
+      "exercise": "Exercise",
       "run": "Go for a run",
       "bike": "Go cycling",
-      "water": "Drink 2 L of water",
-      "fruit": "Eat 3 pieces of fruit",
+      "water": "Drink water",
+      "fruit": "Eat fruit",
       "diet": "Stick to the diet",
-      "meditate": "Meditate 10 min",
+      "meditate": "Meditate",
       "journal": "Write in a journal",
       "sleep": "Sleep before 11 pm",
       "wakeUp": "Wake up early",
@@ -127,7 +168,7 @@
       "skincare": "Do skincare",
       "chores": "Housework",
       "inbox": "Digital tidy-up",
-      "social": "Max. 1 h 30 on social"
+      "social": "Time on social"
     },
     "categories": {
       "read": "Reading",
@@ -193,7 +234,9 @@
       "duplicate": "You already have that goal.",
       "day-full": "One of those days already has 12 goals.",
       "not-found": "That goal no longer exists.",
-      "not-scheduled": "That goal is not due today."
+      "not-scheduled": "That goal is not due today.",
+      "bad-tracking": "Check the target and the step.",
+      "wrong-mode": "This goal is logged a different way."
     }
   },
   "status": {
@@ -222,7 +265,7 @@
     },
     "network": {
       "title": "Offline",
-      "body": "The app requests no Android permissions, not even Internet access. It collects no statistics and shows no ads."
+      "body": "The app has no Internet access. It collects no statistics and shows no ads. It only asks for permission to show notifications, which are scheduled on the phone itself, and to schedule them again after a restart."
     },
     "backup": {
       "title": "Backups",
@@ -230,7 +273,7 @@
     },
     "erase": {
       "title": "Deleting it",
-      "body": "In Settings, “Delete data” removes your goals, history and any copies of damaged data. Your language is kept until you uninstall the app."
+      "body": "In Settings, “Delete data” removes your goals, history and any copies of damaged data. Your language and reminder choice are kept until you uninstall the app."
     },
     "links": {
       "title": "Links",
@@ -250,5 +293,38 @@
     "perfectDetail": "Perfect days achievement",
     "back": "Back",
     "skip": "Skip"
+  },
+  "notifications": {
+    "ask": {
+      "title": "Want reminders?",
+      "body": "We will tell you during the day what is left. You can turn them off in Settings.",
+      "yes": "Turn on",
+      "no": "Not now"
+    },
+    "setting": {
+      "title": "Notifications",
+      "label": "Reminders",
+      "hint": "At 8:00, a couple during the day, at 20:30 and, if a streak is at stake, at 22:00.",
+      "denied": "Android is blocking them. Allow them in your phone settings, under Commitly."
+    },
+    "start": {
+      "title": "A new day",
+      "body_one": "You have {{count}} goal today. Come and see your points.",
+      "body_other": "You have {{count}} goals today. Come and see your points."
+    },
+    "nudge": {
+      "title": "How is it going?",
+      "first": "Still waiting for you: {{goal}}.",
+      "second": "Got a moment for “{{goal}}”?"
+    },
+    "pending": {
+      "title": "Goals left",
+      "body_one": "You have {{count}} goal left today.",
+      "body_other": "You have {{count}} goals left today."
+    },
+    "streak": {
+      "title": "Streak at risk",
+      "body": "Finish what is left before bed so you keep it."
+    }
   }
 }

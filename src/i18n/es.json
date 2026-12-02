@@ -18,6 +18,44 @@
     "add": "Añadir nueva meta",
     "done": "Hecho"
   },
+  "units": {
+    "km": "km",
+    "mi": "millas",
+    "ml": "ml",
+    "min": "min",
+    "pages": "páginas",
+    "pieces": "piezas",
+    "times": "veces",
+    "l": "L",
+    "h": "h",
+    "m": "m"
+  },
+  "tracking": {
+    "mode": "Cómo se anota",
+    "modes": {
+      "check": "Marcar",
+      "amount": "Cantidad"
+    },
+    "target": "Objetivo",
+    "limit": "Máximo",
+    "invalid": "Escribe un número mayor que cero y de hasta {{max}}.",
+    "less": "Bajar 5",
+    "more": "Subir 5"
+  },
+  "amount": {
+    "progress": "{{value}} de {{target}}",
+    "close": "Listo",
+    "dial": "Cantidad a anotar",
+    "total": "Total de hoy",
+    "unit": "Unidad",
+    "limit": "{{value}} · máx. {{target}}",
+    "less": "Menos",
+    "more": "Más",
+    "max": "Máximo: {{value}}",
+    "add": "Añadir",
+    "remove": "Quitar",
+    "cancel": "Cancelar"
+  },
   "today": {
     "title": "Galardones",
     "state": {
@@ -59,6 +97,10 @@
     "partial": "{{value}} de {{target}}"
   },
   "year": {
+    "goal": {
+      "done": "Hecha",
+      "notDone": "Sin hacer"
+    },
     "title": "Año {{year}}",
     "days": "Días de {{year}}",
     "previous": "Año anterior",
@@ -72,8 +114,7 @@
     "less": "Menos",
     "more": "Más",
     "scale": {
-      "limited_one": "Con {{count}} meta, el máximo de hoy es el verde {{ceiling}} de 4.",
-      "limited_other": "Con {{count}} metas, el máximo de hoy es el verde {{ceiling}} de 4.",
+      "limited": "Hoy el máximo es el verde {{ceiling}} de 4.",
       "reachable": "Hoy puedes llegar al verde más intenso.",
       "reached": "Verde más intenso conseguido."
     },
@@ -111,15 +152,15 @@
   },
   "goals": {
     "presets": {
-      "read": "Leer 20 páginas",
-      "study": "Estudiar 1 h",
-      "exercise": "Hacer ejercicio 30 min",
+      "read": "Leer",
+      "study": "Estudiar",
+      "exercise": "Hacer ejercicio",
       "run": "Salir a correr",
       "bike": "Salir en bici",
-      "water": "Beber 2 L de agua",
-      "fruit": "Comer 3 piezas de fruta",
+      "water": "Beber agua",
+      "fruit": "Comer fruta",
       "diet": "Seguir la dieta",
-      "meditate": "Meditar 10 min",
+      "meditate": "Meditar",
       "journal": "Escribir el diario",
       "sleep": "Dormir antes de las 23:00",
       "wakeUp": "Levantarse pronto",
@@ -127,7 +168,7 @@
       "skincare": "Hacer skincare",
       "chores": "Tareas de casa",
       "inbox": "Orden digital",
-      "social": "Máx. 1 h 30 en redes"
+      "social": "Tiempo en redes"
     },
     "categories": {
       "read": "Lectura",
@@ -193,7 +234,9 @@
       "duplicate": "Ya tienes esa meta.",
       "day-full": "Algún día elegido ya tiene 12 metas.",
       "not-found": "Esa meta ya no existe.",
-      "not-scheduled": "Esa meta hoy no toca."
+      "not-scheduled": "Esa meta hoy no toca.",
+      "bad-tracking": "Revisa el objetivo y el salto.",
+      "wrong-mode": "Esta meta se anota de otra forma."
     }
   },
   "status": {
@@ -222,7 +265,7 @@
     },
     "network": {
       "title": "Sin conexión",
-      "body": "La app no pide ningún permiso de Android, ni siquiera acceso a Internet. No recoge estadísticas ni muestra publicidad."
+      "body": "La app no tiene acceso a Internet. No recoge estadísticas ni muestra publicidad. Solo pide permiso para las notificaciones, que se programan en el propio móvil, y para volver a programarlas al reiniciarlo."
     },
     "backup": {
       "title": "Copias de seguridad",
@@ -230,7 +273,7 @@
     },
     "erase": {
       "title": "Borrarlos",
-      "body": "En Ajustes, «Borrar datos» elimina las metas, el historial y las copias de datos dañados. El idioma se conserva hasta que desinstales la app."
+      "body": "En Ajustes, «Borrar datos» elimina las metas, el historial y las copias de datos dañados. El idioma y los recordatorios se conservan hasta que desinstales la app."
     },
     "links": {
       "title": "Enlaces",
@@ -250,5 +293,38 @@
     "perfectDetail": "Logro de días perfectos",
     "back": "Volver",
     "skip": "Saltar"
+  },
+  "notifications": {
+    "ask": {
+      "title": "¿Quieres recordatorios?",
+      "body": "Te avisamos a lo largo del día de lo que te falte. Puedes apagarlos en Ajustes.",
+      "yes": "Activar",
+      "no": "Ahora no"
+    },
+    "setting": {
+      "title": "Notificaciones",
+      "label": "Recordatorios",
+      "hint": "A las 8:00, un par a lo largo del día, a las 20:30 y, si hay racha en juego, a las 22:00.",
+      "denied": "Android no las permite. Actívalas en los ajustes del móvil, en Commitly."
+    },
+    "start": {
+      "title": "Empieza el día",
+      "body_one": "Hoy tienes {{count}} meta. Entra a ver tus puntos.",
+      "body_other": "Hoy tienes {{count}} metas. Entra a ver tus puntos."
+    },
+    "nudge": {
+      "title": "¿Cómo vas?",
+      "first": "Aún te espera: {{goal}}.",
+      "second": "¿Un rato para «{{goal}}»?"
+    },
+    "pending": {
+      "title": "Metas pendientes",
+      "body_one": "Te queda {{count}} meta por cumplir hoy.",
+      "body_other": "Te quedan {{count}} metas por cumplir hoy."
+    },
+    "streak": {
+      "title": "Racha en peligro",
+      "body": "Cumple lo que falta antes de acostarte para no perderla."
+    }
   }
 }

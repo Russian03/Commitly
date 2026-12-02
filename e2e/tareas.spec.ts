@@ -29,20 +29,20 @@ test('añadir, marcar y conservar tras volver a abrir', async ({ page, baseURL }
   const problems = await watchProblems(page, baseURL)
   await page.goto('/')
 
-  await addPreset(page, 'Leer 20 páginas')
-  await addPreset(page, 'Beber 2 L de agua')
-  await card(page, 'Leer 20 páginas').click()
-  await expect(card(page, 'Leer 20 páginas')).toHaveAttribute('aria-pressed', 'true')
+  await addPreset(page, 'Seguir la dieta')
+  await addPreset(page, 'Tareas de casa')
+  await card(page, 'Seguir la dieta').click()
+  await expect(card(page, 'Seguir la dieta')).toHaveAttribute('aria-pressed', 'true')
   await expectAccessible(page)
   await expectNoSidewaysScroll(page)
 
   await page.reload()
 
-  await expect(card(page, 'Leer 20 páginas')).toHaveAttribute('aria-pressed', 'true')
-  await expect(card(page, 'Beber 2 L de agua')).toHaveAttribute('aria-pressed', 'false')
+  await expect(card(page, 'Seguir la dieta')).toHaveAttribute('aria-pressed', 'true')
+  await expect(card(page, 'Tareas de casa')).toHaveAttribute('aria-pressed', 'false')
   await expect(page.locator('[data-title]')).toHaveText([
-    'Beber 2 L de agua',
-    'Leer 20 páginas',
+    'Tareas de casa',
+    'Seguir la dieta',
     'Añadir nueva meta',
   ])
   expect(problems).toEqual([])
@@ -104,7 +104,7 @@ test('al desplazarse, nada pasa por debajo de la barra de estado', async ({ page
   await page.evaluate(() => {
     document.documentElement.style.setProperty('--safe-area-inset-top', '40px')
   })
-  for (const name of ['Leer 20 páginas', 'Estudiar 1 h', 'Beber 2 L de agua']) {
+  for (const name of ['Seguir la dieta', 'Hacer skincare', 'Tareas de casa']) {
     await addPreset(page, name)
   }
 
@@ -119,26 +119,26 @@ test('al desplazarse, nada pasa por debajo de la barra de estado', async ({ page
 test('los días se cambian entrando en la meta y guardando', async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 640 })
   await page.goto('/')
-  await addPreset(page, 'Leer 20 páginas')
+  await addPreset(page, 'Seguir la dieta')
   await button(page, 'Editar').click()
   await expectNoSidewaysScroll(page)
 
-  await card(page, 'Leer 20 páginas').click()
+  await card(page, 'Seguir la dieta').click()
   await button(page, 'Lunes').click()
   await button(page, 'Guardar').click()
   await expect(title(page)).toHaveText('Editar metas')
   await page.reload()
   await button(page, 'Editar').click()
 
-  await expect(card(page, 'Leer 20 páginas')).toHaveAccessibleName(
-    'Leer 20 páginas Mar, mié, jue, vie, sáb, dom',
+  await expect(card(page, 'Seguir la dieta')).toHaveAccessibleName(
+    'Seguir la dieta Mar, mié, jue, vie, sáb, dom',
   )
 })
 
 test('Escape cierra las páginas de una en una', async ({ page }) => {
   await page.goto('/')
   await button(page, 'Añadir nueva meta').click()
-  await card(page, 'Meditar 10 min').click()
+  await card(page, 'Escribir el diario').click()
 
   await page.keyboard.press('Escape')
   await expect(title(page)).toHaveText('Añadir meta')
@@ -149,15 +149,52 @@ test('Escape cierra las páginas de una en una', async ({ page }) => {
 test('a las 8:00 la lista pasa al día nuevo sin tocar nada', async ({ page }) => {
   await page.clock.install({ time: new Date(2026, 10, 27, 23, 58) })
   await page.goto('/')
-  await addPreset(page, 'Leer 20 páginas')
-  await card(page, 'Leer 20 páginas').click()
-  await expect(card(page, 'Leer 20 páginas')).toHaveAttribute('aria-pressed', 'true')
+  await addPreset(page, 'Seguir la dieta')
+  await card(page, 'Seguir la dieta').click()
+  await expect(card(page, 'Seguir la dieta')).toHaveAttribute('aria-pressed', 'true')
 
   // De madrugada siguen las metas de ayer.
   await page.clock.runFor('03:00:00')
-  await expect(card(page, 'Leer 20 páginas')).toHaveAttribute('aria-pressed', 'true')
+  await expect(card(page, 'Seguir la dieta')).toHaveAttribute('aria-pressed', 'true')
 
   await page.clock.runFor('05:03:00')
 
-  await expect(card(page, 'Leer 20 páginas')).toHaveAttribute('aria-pressed', 'false')
+  await expect(card(page, 'Seguir la dieta')).toHaveAttribute('aria-pressed', 'false')
+})
+
+test('una meta con cantidad se anota con dial y contador y se ve en el año', async ({
+  page,
+  baseURL,
+}) => {
+  const problems = await watchProblems(page, baseURL)
+  await page.goto('/')
+  await addPreset(page, 'Beber agua')
+  await addPreset(page, 'Leer')
+
+  await card(page, 'Beber agua').click()
+  const dialog = page.getByRole('dialog', { name: 'Beber agua' })
+  const dial = dialog.getByRole('slider', { name: 'Cantidad a anotar' })
+  await expect(dial).toBeVisible()
+  await dial.focus()
+  await page.keyboard.press('ArrowRight')
+  await page.keyboard.press('ArrowRight')
+  await expectAccessible(page)
+  await dialog.getByRole('button', { name: 'Añadir', exact: true }).click()
+  await expect(dialog).toBeHidden()
+
+  await card(page, 'Leer').click()
+  const counter = page.getByRole('dialog', { name: 'Leer' })
+  await counter.getByRole('button', { name: 'Más' }).click()
+  await counter.getByRole('button', { name: 'Más' }).click()
+  await counter.getByRole('button', { name: 'Añadir', exact: true }).click()
+  await expect(counter).toBeHidden()
+  await expect(card(page, 'Leer')).toHaveAccessibleName('Leer 2 de 10 páginas')
+
+  await page.getByRole('button', { name: 'Año' }).click()
+  await page.getByRole('button', { name: /^\d+ de \w+: Hoy/ }).click()
+  const day = page.getByRole('dialog')
+  await expect(day.getByText('100 ml de 2 L')).toBeVisible()
+  await expect(day.getByText('2 de 10 páginas')).toBeVisible()
+
+  expect(problems).toEqual([])
 })

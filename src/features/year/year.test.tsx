@@ -1,4 +1,4 @@
-import { act, screen, within } from '@testing-library/react'
+import { act, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it, vi } from 'vitest'
 import type { PresetId } from '../../domain/goal'
@@ -7,7 +7,18 @@ import { renderApp } from '../../test/render'
 
 vi.mock('../../platform/lifecycle', async () => (await import('../../test/platform')).lifecycleMock)
 
-const PRESETS: PresetId[] = ['read', 'study', 'exercise', 'water', 'meditate', 'sleep']
+const PRESETS: PresetId[] = [
+  'read',
+  'study',
+  'exercise',
+  'water',
+  'meditate',
+  'sleep',
+  'diet',
+  'journal',
+  'chores',
+  'skincare',
+]
 
 /** La app con un reloj que la prueba puede mover. Empieza el viernes 27 de noviembre de 2026. */
 async function openApp(start = new Date(2026, 10, 27, 12), language: 'es' | 'en' = 'es') {
@@ -41,7 +52,7 @@ const days = (year = 2026) => within(grid(year)).getAllByRole('button')
 const day = (name: RegExp) => screen.getByRole('button', { name })
 /** La tira que cuenta cómo fue el día elegido. */
 const detail = () => {
-  const element = screen.getByRole('heading', { level: 2 }).closest<HTMLElement>('[data-strip]')
+  const element = document.querySelector<HTMLElement>('[data-strip]')
   if (!element) throw new Error('Falta el detalle del día')
   return element
 }
@@ -92,7 +103,7 @@ describe('cuadrícula del año', () => {
     app.moveTo(new Date(2026, 10, 28, 12))
     await app.openYear()
 
-    expect(day(/^27 de noviembre: /)).toHaveAttribute('data-level', '4')
+    expect(day(/^27 de noviembre: /)).toHaveAttribute('data-level', '2')
     expect(day(/^28 de noviembre: /)).toHaveAttribute('data-level', '0')
     expect(day(/^28 de noviembre: /)).toHaveAttribute('data-timing', 'today')
     expect(day(/^29 de noviembre: /)).toHaveAttribute('data-timing', 'future')
@@ -125,6 +136,43 @@ describe('detalle de un día', () => {
 
     expect(pressed()).toEqual([])
     expect(detail()).toHaveTextContent('Elige un día')
+  })
+
+  it('al tocar un día se abre la ventana con lo que se hizo y se cierra sin soltar el día', async () => {
+    const app = await openApp()
+    act(() => {
+      const state = app.store.getState()
+      state.addGoal({
+        content: { kind: 'preset', preset: 'water' },
+        weekdays: [1, 2, 3, 4, 5, 6, 7],
+      })
+      state.addGoal(preset('journal', [1, 2, 3, 4, 5, 6, 7]))
+      state.logAmount('g1', { kind: 'add', value: 1500 })
+    })
+    await app.openYear()
+
+    await userEvent.click(day(/^27 de noviembre: /))
+
+    const sheet = within(screen.getByRole('dialog', { name: /27 de noviembre/ }))
+    expect(sheet.getByText('Beber agua')).toBeInTheDocument()
+    expect(sheet.getByText('1 L 500 ml de 2 L')).toBeInTheDocument()
+    expect(sheet.getByText('Sin hacer')).toBeInTheDocument()
+
+    await userEvent.click(sheet.getByRole('button', { name: 'Listo' }))
+
+    await waitFor(() => {
+      expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+    })
+    expect(day(/^27 de noviembre: /)).toHaveAttribute('aria-pressed', 'true')
+  })
+
+  it('un día libre o por llegar no abre ventana', async () => {
+    const app = await openApp()
+    await app.openYear()
+
+    await userEvent.click(day(/^31 de diciembre: /))
+
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
   })
 
   it('solo hay un día elegido a la vez', async () => {
@@ -203,11 +251,11 @@ describe('detalle de un día', () => {
 
 describe('colores', () => {
   it.each([
-    [2, 0, 'Con 2 metas, el máximo de hoy es el verde 1 de 4.'],
-    [1, 1, 'Con 1 meta, el máximo de hoy es el verde 1 de 4.'],
-    [5, 0, 'Con 5 metas, el máximo de hoy es el verde 3 de 4.'],
-    [6, 5, 'Hoy puedes llegar al verde más intenso.'],
-    [6, 6, 'Verde más intenso conseguido.'],
+    [2, 0, 'Hoy el máximo es el verde 1 de 4.'],
+    [1, 1, 'Hoy el máximo es el verde 1 de 4.'],
+    [7, 6, 'Hoy el máximo es el verde 3 de 4.'],
+    [10, 9, 'Hoy puedes llegar al verde más intenso.'],
+    [10, 10, 'Verde más intenso conseguido.'],
   ])('con %i metas y %i cumplidas explica el máximo de hoy', async (total, done, text) => {
     const app = await openApp()
     app.addGoals(total, done)
@@ -307,7 +355,7 @@ describe('en inglés', () => {
     expect(day(/^November 27: /)).toHaveAccessibleName(
       'November 27: Today · 2 of 2 goals, Perfect day · green 1 of 4',
     )
-    expect(screen.getByText('With 2 goals, today tops out at green 1 of 4.')).toBeInTheDocument()
+    expect(screen.getByText("Today's maximum is green 1 of 4.")).toBeInTheDocument()
     expect(detail()).toHaveTextContent('Pick a dayTap a square to see itTap it again to close')
   })
 })

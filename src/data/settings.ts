@@ -9,13 +9,16 @@ export const SETTINGS_KEY = 'commitly.settings'
 
 export interface Settings {
   readonly language: Language
+  /** Recordatorios: `null` mientras no se ha preguntado. */
+  readonly notifications: boolean | null
 }
 
-export const DEFAULT_SETTINGS: Settings = { language: DEFAULT_LANGUAGE }
+export const DEFAULT_SETTINGS: Settings = { language: DEFAULT_LANGUAGE, notifications: null }
 
 // Cada ajuste que no se entienda vuelve a su valor de siempre sin arrastrar a los demás.
 const schema = z.object({
   language: z.enum(LANGUAGES).catch(DEFAULT_SETTINGS.language),
+  notifications: z.boolean().nullable().catch(DEFAULT_SETTINGS.notifications),
 })
 
 function decode(raw: string): Settings {

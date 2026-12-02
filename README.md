@@ -9,12 +9,15 @@ day of the year fill with a stronger shade of green.
 
 > **Status:** in development. There is no downloadable version yet.
 
-## Planned for the first version
+## Features
 
-- **Tasks:** daily goals on the weekdays you choose, from presets or your own.
-- **Today:** your award for the day, streak, level and points.
-- **Year:** every day of the year at a glance.
-- **Settings:** language (English and Spanish) and your data.
+- **Tasks:** daily goals on the weekdays you choose, from presets or your own. Check them off or
+  log an amount (pages, minutes, millilitres, km or miles).
+- **Awards:** today's medal, streaks, level and points.
+- **Year:** every day of the year at a glance, and what you did on each one.
+- **Widget:** the last weeks and what is left today, on your home screen.
+- **Reminders:** optional local notifications.
+- **Settings:** language (English and Spanish), reminders and your data.
 
 Android first, distributed as an APK through GitHub Releases.
 
@@ -30,7 +33,7 @@ pnpm test:e2e      # end-to-end tests (first: pnpm exec playwright install chrom
 pnpm android:apk   # debug APK in android/app/build/outputs/apk/debug/
 ```
 
-The app requests no Android permissions, not even Internet access. See
+The app has no Internet access; its only Android permissions are for local reminders. See
 [Privacy](docs/PRIVACY.md).
 
 ## Credits
