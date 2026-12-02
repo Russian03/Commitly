@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import type { DayRecords } from './appData'
 import { addDays } from './date'
 import type { DayKey } from './date'
-import { experience } from './experience'
+import { experience, experienceParts } from './experience'
 import type { Goal } from './goal'
 import { dataWith, EVERY_DAY, record } from './testing'
 
@@ -56,7 +56,7 @@ describe('experience', () => {
     expect(experience(data, addDays(FIRST, 10))).toBe(450)
   })
 
-  it('un logro no se pierde ni se repite al romper y rehacer la racha', () => {
+  it('al romper una racha y rehacerla se vuelven a ganar sus logros', () => {
     const days = {
       ...perfectDays(10),
       [addDays(FIRST, 10)]: record(['g1']),
@@ -66,7 +66,22 @@ describe('experience', () => {
     }
     const data = dataWith({ goals: [goal], days })
 
-    // 20 días de 15 puntos, un solo logro de meta y uno de días perfectos: van 20, no 25.
-    expect(experience(data, addDays(FIRST, 20))).toBe(300 + 100 + 200)
+    // 20 días de 15 puntos, el logro de 10 días de la meta dos veces (una por racha) y el de
+    // 10 días perfectos una sola vez: los días perfectos se cuentan en total.
+    expect(experience(data, addDays(FIRST, 20))).toBe(300 + 200 + 200)
+  })
+
+  it('una racha larga que se rompe conserva lo ganado y no cobra otra vez sin rehacerla', () => {
+    const days = {
+      ...Object.fromEntries(
+        Array.from({ length: 20 }, (_, i) => [addDays(FIRST, i), record(['g1'], ['g1'])]),
+      ),
+      [addDays(FIRST, 20)]: record(['g1']),
+      [addDays(FIRST, 21)]: record(['g1'], ['g1']),
+    }
+    const data = dataWith({ goals: [goal], days })
+
+    // Hasta el 20: logro de 10 días (100). Al romper nada se quita y la racha nueva de 1 día no da más.
+    expect(experienceParts(data, addDays(FIRST, 21)).streaks).toBe(100)
   })
 })

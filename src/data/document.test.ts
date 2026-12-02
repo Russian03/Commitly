@@ -4,7 +4,7 @@ import { decodeDocument, encodeDocument, migrate } from './document'
 import { SAMPLE } from './testing'
 
 const document = (changes: Record<string, unknown> = {}) =>
-  JSON.stringify({ schemaVersion: 2, ...SAMPLE, ...changes })
+  JSON.stringify({ schemaVersion: 3, ...SAMPLE, ...changes })
 
 const withGoal = (changes: Record<string, unknown>) =>
   document({ goals: [{ ...SAMPLE.goals[0], ...changes }, SAMPLE.goals[1]] })
@@ -27,7 +27,7 @@ describe('encodeDocument', () => {
   })
 
   it('anota la versión del esquema', () => {
-    expect(JSON.parse(encodeDocument(SAMPLE))).toMatchObject({ schemaVersion: 2 })
+    expect(JSON.parse(encodeDocument(SAMPLE))).toMatchObject({ schemaVersion: 3 })
   })
 
   it('guarda la imagen elegida para una meta propia', () => {
@@ -99,14 +99,25 @@ describe('decodeDocument', () => {
     expect(decodeDocument(raw)).toEqual({ status: 'corrupt' })
   })
 
-  it('lee los datos guardados con la versión 1 sin cambiarlos', () => {
-    expect(decodeDocument(document({ schemaVersion: 1 }))).toEqual({ status: 'ok', data: SAMPLE })
+  it.each([1, 2])('lee los datos guardados con la versión %i sin perder nada', (schemaVersion) => {
+    const old = Object.fromEntries(Object.entries(SAMPLE).filter(([key]) => key !== 'levelSeen'))
+
+    expect(decodeDocument(JSON.stringify({ schemaVersion, ...old }))).toEqual({
+      status: 'ok',
+      data: { ...SAMPLE, levelSeen: null },
+    })
+  })
+
+  it('guarda y lee hasta qué día se enseñaron los puntos', () => {
+    const data = { ...SAMPLE, levelSeen: '2026-11-26' } as const
+
+    expect(decodeDocument(encodeDocument(data))).toEqual({ status: 'ok', data })
   })
 
   it('reconoce datos de una versión más nueva de la app', () => {
-    expect(decodeDocument(document({ schemaVersion: 3, algo: 'nuevo' }))).toEqual({
+    expect(decodeDocument(document({ schemaVersion: 4, algo: 'nuevo' }))).toEqual({
       status: 'unsupported',
-      version: 3,
+      version: 4,
     })
   })
 

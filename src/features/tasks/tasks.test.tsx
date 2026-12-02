@@ -288,7 +288,7 @@ describe('marcar', () => {
     await addPreset('Leer 20 páginas')
     await clickCard('Leer 20 páginas')
 
-    clock.now = new Date(2026, 10, 28, 0, 1)
+    clock.now = new Date(2026, 10, 28, 8, 1)
     act(() => {
       store.getState().refreshDay()
     })

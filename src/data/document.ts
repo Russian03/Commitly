@@ -10,6 +10,8 @@ export type MigrationSteps = Readonly<Partial<Record<number, Migration>>>
 const MIGRATIONS: MigrationSteps = {
   // La 2 añade metas de ejemplo e imágenes para las propias: lo guardado antes ya sirve.
   1: (document) => document,
+  // La 3 recuerda hasta qué día se han enseñado los puntos subiendo al nivel.
+  2: (document) => ({ ...document, levelSeen: null }),
 }
 
 export type DecodedDocument =
@@ -57,8 +59,8 @@ export function decodeDocument(raw: string): DecodedDocument {
   const parsed = documentSchema.safeParse(upToDate)
   if (!parsed.success) return { status: 'corrupt' }
 
-  const { goals, days, nextGoalNumber } = parsed.data
-  return { status: 'ok', data: { goals, days, nextGoalNumber } }
+  const { goals, days, nextGoalNumber, levelSeen } = parsed.data
+  return { status: 'ok', data: { goals, days, nextGoalNumber, levelSeen } }
 }
 
 /** Lanza un error si los datos no cumplen el esquema: así nunca se escribe algo ilegible. */

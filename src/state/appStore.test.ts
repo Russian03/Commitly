@@ -7,7 +7,7 @@ import { preset } from '../domain/testing'
 import { createAppStore } from './appStore'
 
 const FRIDAY = new Date(2026, 10, 27, 12)
-const SATURDAY = new Date(2026, 10, 28, 0, 0, 5)
+const SATURDAY = new Date(2026, 10, 28, 8, 0, 5)
 
 function setup(storage: KeyValueStorage = memoryStorage()) {
   const clock = { now: FRIDAY }
@@ -182,18 +182,82 @@ describe('refreshDay', () => {
   })
 })
 
-describe('puntos del día anterior', () => {
-  it('cuentan a partir de las 8:00', async () => {
+describe('el día empieza a las 8:00', () => {
+  it('de madrugada siguen las metas de ayer', async () => {
     const { clock, state } = await ready()
-    expect(state().creditedThrough).toBe('2026-11-26')
 
-    clock.now = SATURDAY
+    clock.now = new Date(2026, 10, 28, 2, 0)
     state().refreshDay()
-    expect(state().creditedThrough).toBe('2026-11-26')
+    expect(state().today).toBe('2026-11-27')
 
-    clock.now = new Date(2026, 10, 28, 8, 0, 1)
+    clock.now = new Date(2026, 10, 28, 7, 59, 59)
     state().refreshDay()
-    expect(state().creditedThrough).toBe('2026-11-27')
+    expect(state().today).toBe('2026-11-27')
+
+    clock.now = new Date(2026, 10, 28, 8, 0, 0)
+    state().refreshDay()
+    expect(state().today).toBe('2026-11-28')
+  })
+})
+
+describe('puntos de los días sin ver', () => {
+  /** Un día perfecto el 27 y el 28 sin entrar: el 29 hay algo que enseñar. */
+  async function afterAbsence() {
+    const context = await ready()
+    const { clock, state } = context
+    state().addGoal(preset('read'))
+    state().toggle(state().data.goals[0]?.id ?? 'g1')
+    state().dismissSummary()
+    clock.now = new Date(2026, 10, 29, 9)
+    state().refreshDay()
+    return context
+  }
+
+  it('la primera vez que se abre tras un día nuevo hay una ventana con lo ganado', async () => {
+    const { state } = await afterAbsence()
+
+    expect(state().summary).toMatchObject({ before: 0, segments: [{ kind: 'days', points: 15 }] })
+  })
+
+  it('al cerrarla se anota hasta ayer, se guarda y no vuelve', async () => {
+    const { state, storage, clock } = await afterAbsence()
+
+    state().dismissSummary()
+    await settle()
+
+    expect(state().summary).toBeNull()
+    expect(state().data.levelSeen).toBe('2026-11-28')
+    expect(
+      (JSON.parse(storage.entries.get(DATA_KEY) ?? '{}') as { levelSeen: string }).levelSeen,
+    ).toBe('2026-11-28')
+    clock.now = new Date(2026, 10, 29, 20)
+    state().refreshDay()
+    expect(state().summary).toBeNull()
+  })
+
+  it('mientras está abierta no se cambia por otra', async () => {
+    const { state, clock } = await afterAbsence()
+    const open = state().summary
+
+    clock.now = new Date(2026, 10, 30, 9)
+    state().refreshDay()
+
+    expect(state().summary).toBe(open)
+  })
+
+  it('sin nada que enseñar se da por visto sin abrir ventana', async () => {
+    const { state } = await ready()
+
+    expect(state().summary).toBeNull()
+    expect(state().data.levelSeen).toBe('2026-11-26')
+  })
+
+  it('no hace nada si los datos no están listos', () => {
+    const { state } = setup()
+
+    state().dismissSummary()
+
+    expect(state().data.levelSeen).toBeNull()
   })
 })
 

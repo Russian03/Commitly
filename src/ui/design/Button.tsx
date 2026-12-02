@@ -1,7 +1,7 @@
-import type { ComponentPropsWithoutRef } from 'react'
+import type { ComponentPropsWithRef } from 'react'
 import styles from './Button.module.css'
 
-type Props = Omit<ComponentPropsWithoutRef<'button'>, 'className'> & {
+type Props = Omit<ComponentPropsWithRef<'button'>, 'className'> & {
   readonly variant?: 'primary' | 'soft' | 'quiet'
   /** Más bajo y sin ocupar todo el ancho. */
   readonly compact?: boolean

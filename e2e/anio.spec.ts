@@ -114,6 +114,9 @@ test('con historial se puede volver al año anterior', async ({ page, baseURL })
   await card(page, 'Leer 20 páginas').click()
   await page.clock.setSystemTime(new Date(2026, 0, 2, 12))
   await page.reload()
+  // Primera vez tras días sin entrar: sale la ventana de puntos.
+  await page.getByRole('button', { name: 'Saltar' }).click()
+  await page.getByRole('button', { name: 'Volver' }).click()
   await button(page, 'Año').click()
 
   await button(page, 'Año anterior').click()

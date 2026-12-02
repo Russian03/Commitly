@@ -42,8 +42,6 @@
     "progressLabel": "Progreso hacia el nivel {{next}}",
     "streaks": "Rachas",
     "noStreak": "Sin racha todavía",
-    "pendingPoints_one": "+{{count, number}} de ayer a las 8:00",
-    "pendingPoints_other": "+{{count, number}} de ayer a las 8:00",
     "perfectStreak_one": "{{count}} día perfecto seguido",
     "perfectStreak_other": "{{count}} días perfectos seguidos",
     "bestStreak_one": "Récord: {{count}} día",
@@ -242,5 +240,14 @@
   "licenses": {
     "title": "Licencias",
     "intro": "Commitly incluye software de terceros. Toca cada uno para leer su licencia."
+  },
+  "summary": {
+    "title": "Tus puntos",
+    "days_one": "Tus metas del día",
+    "days_other": "Tus metas de {{count}} días",
+    "daysDetail": "Puntos por lo que cumpliste",
+    "perfectDetail": "Logro de días perfectos",
+    "back": "Volver",
+    "skip": "Saltar"
   }
 }

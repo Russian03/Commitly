@@ -2,14 +2,16 @@
 import { createStore } from 'zustand/vanilla'
 import type { LoadResult, Repository } from '../data/repository'
 import type { ActionResult } from '../domain/actions'
-import { addGoal, removeGoal, toggleGoal, updateGoal } from '../domain/actions'
+import { addGoal, markLevelSeen, removeGoal, toggleGoal, updateGoal } from '../domain/actions'
 import type { AppData } from '../domain/appData'
 import { createEmptyData } from '../domain/appData'
+import type { CatchUp } from '../domain/catchUp'
+import { catchUp } from '../domain/catchUp'
 import type { DayKey } from '../domain/date'
-import { toDayKey } from '../domain/date'
+import { addDays } from '../domain/date'
 import type { GoalDraft, GoalError, GoalId } from '../domain/goal'
 import { reconcile } from '../domain/history'
-import { creditedThrough } from '../domain/points'
+import { appDay } from '../domain/points'
 
 export type Status = 'loading' | 'ready' | 'corrupt' | 'unsupported' | 'load-error'
 
@@ -17,12 +19,10 @@ export interface AppState {
   readonly status: Status
   readonly data: AppData
   readonly today: DayKey
-  /** Último día cuyos puntos ya cuentan para el nivel. */
-  readonly creditedThrough: DayKey
   /** El último guardado falló: lo que se ve en pantalla aún no está en el dispositivo. */
   readonly saveFailed: boolean
   readonly load: () => Promise<void>
-  /** Pasa de día si hace falta. Se llama al volver a la app y a medianoche. */
+  /** Pasa de día si hace falta. Se llama al volver a la app y a las 8:00. */
   readonly refreshDay: () => void
   readonly toggle: (id: GoalId) => void
   /** Devuelven el motivo del rechazo, o `null` si el cambio se ha hecho. */
@@ -32,6 +32,10 @@ export interface AppState {
   readonly startOver: () => Promise<void>
   /** Borra metas e historial. Devuelve si se ha podido. */
   readonly eraseData: () => Promise<boolean>
+  /** Lo que se ha ganado desde la última vez que se enseñó el nivel, si hay algo. */
+  readonly summary: CatchUp | null
+  /** Cierra la ventana de puntos y anota que ya se han enseñado. */
+  readonly dismissSummary: () => void
   readonly retrySave: () => void
 }
 
@@ -42,7 +46,7 @@ export function createAppStore(repository: Repository, now: () => Date = () => n
     /** Lo que depende de la hora, leído en un mismo instante. */
     const clock = () => {
       const instant = now()
-      return { today: toDayKey(instant), creditedThrough: creditedThrough(instant) }
+      return { today: appDay(instant) }
     }
 
     const persist = (data: AppData) => {
@@ -61,10 +65,20 @@ export function createAppStore(repository: Repository, now: () => Date = () => n
       persist(data)
     }
 
+    /** Lo que hay que enseñar de los días sin ver. Sin nada que enseñar, se da por visto. */
+    const withSummary = (data: AppData, today: DayKey) => {
+      const through = addDays(today, -1)
+      if (data.levelSeen !== null && data.levelSeen >= through) return { data, summary: null }
+      const found = catchUp(data, data.levelSeen, through)
+      return found
+        ? { data, summary: found }
+        : { data: markLevelSeen(data, through), summary: null }
+    }
+
     const open = (loaded: AppData) => {
       const time = clock()
-      const data = reconcile(loaded, time.today)
-      set({ ...time, status: 'ready', data, saveFailed: false })
+      const { data, summary } = withSummary(reconcile(loaded, time.today), time.today)
+      set({ ...time, status: 'ready', data, summary, saveFailed: false })
       if (data !== loaded) persist(data)
     }
 
@@ -72,9 +86,13 @@ export function createAppStore(repository: Repository, now: () => Date = () => n
       if (get().status !== 'ready') return
       const time = clock()
       const previous = get().data
-      const data = reconcile(previous, time.today)
+      const reconciled = reconcile(previous, time.today)
+      // Si ya hay una ventana de puntos abierta, se deja como está.
+      const { data, summary } = get().summary
+        ? { data: reconciled, summary: get().summary }
+        : withSummary(reconciled, time.today)
       // Día y datos cambian a la vez: nunca se ve un día sin su registro.
-      set({ ...time, data })
+      set({ ...time, data, summary })
       if (data !== previous) persist(data)
     }
 
@@ -91,6 +109,7 @@ export function createAppStore(repository: Repository, now: () => Date = () => n
       status: 'loading',
       data: createEmptyData(),
       ...clock(),
+      summary: null,
       saveFailed: false,
 
       async load() {
@@ -142,6 +161,13 @@ export function createAppStore(repository: Repository, now: () => Date = () => n
         }
         open(data)
         return true
+      },
+
+      dismissSummary() {
+        if (get().status !== 'ready') return
+        const data = markLevelSeen(get().data, addDays(get().today, -1))
+        set({ summary: null })
+        if (data !== get().data) commit(data)
       },
 
       retrySave() {

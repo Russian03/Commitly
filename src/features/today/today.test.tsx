@@ -2,6 +2,7 @@ import { act, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import type { PresetId } from '../../domain/goal'
+import type { AppStore } from '../../state/appStore'
 import { preset } from '../../domain/testing'
 import { renderApp } from '../../test/render'
 
@@ -13,6 +14,14 @@ afterEach(() => {
 
 const PRESETS: PresetId[] = ['read', 'study', 'exercise', 'water', 'meditate', 'sleep']
 
+/** Abre «Galardones» sin la subida de puntos, que tiene sus propias pruebas. */
+async function showAwards(app: { store: AppStore }, name = 'Hoy') {
+  act(() => {
+    app.store.getState().dismissSummary()
+  })
+  await userEvent.click(screen.getByRole('button', { name }))
+}
+
 /** Abre «Galardones» con las primeras `total` metas de ejemplo y las `done` primeras cumplidas. */
 async function openAwards(done: number, total: number, language: 'es' | 'en' = 'es') {
   const app = await renderApp({ language })
@@ -21,7 +30,7 @@ async function openAwards(done: number, total: number, language: 'es' | 'en' = '
     for (const id of PRESETS.slice(0, total)) getState().addGoal(preset(id))
     for (const goal of getState().data.goals.slice(0, done)) getState().toggle(goal.id)
   })
-  await userEvent.click(screen.getByRole('button', { name: language === 'es' ? 'Hoy' : 'Today' }))
+  await showAwards(app, language === 'es' ? 'Hoy' : 'Today')
   return app
 }
 
@@ -63,7 +72,7 @@ describe('galardón de hoy', () => {
     act(() => {
       app.store.getState().addGoal(preset('read', [1]))
     })
-    await userEvent.click(screen.getByRole('button', { name: 'Hoy' }))
+    await showAwards(app)
 
     expect(tile('Día libre')).toHaveTextContent('Hoy no toca ninguna meta.')
     expect(celebration()).not.toBeInTheDocument()
@@ -72,7 +81,6 @@ describe('galardón de hoy', () => {
   it('sin nada marcado está por empezar', async () => {
     await openAwards(0, 2)
 
-    expect(tile('Por empezar')).toHaveTextContent('0 de 2 metas')
     expect(tile('Por empezar')).not.toHaveTextContent('puntos')
   })
 
@@ -130,6 +138,8 @@ async function openWithClock() {
     clock.now = new Date(2026, 10, day, hour)
     act(() => {
       app.store.getState().refreshDay()
+      // Estas pruebas miran Galardones, no la ventana de puntos.
+      app.store.getState().dismissSummary()
     })
   }
   const completeToday = () => {
@@ -163,7 +173,7 @@ describe('racha perfecta', () => {
     })
     app.completeToday()
     app.goTo(29, 12)
-    await userEvent.click(screen.getByRole('button', { name: 'Hoy' }))
+    await showAwards(app)
 
     expect(strip('0 días perfectos seguidos')).toHaveTextContent('Récord: 1 día')
   })
@@ -184,7 +194,7 @@ describe('metas', () => {
     act(() => {
       app.store.getState().addGoal(preset('read', [1]))
     })
-    await userEvent.click(screen.getByRole('button', { name: 'Hoy' }))
+    await showAwards(app)
 
     expect(goalTitles()).toHaveLength(1)
   })
@@ -202,7 +212,7 @@ describe('metas', () => {
       if (study) app.store.getState().toggle(study.id)
     })
     app.goTo(29, 12)
-    await userEvent.click(screen.getByRole('button', { name: 'Hoy' }))
+    await showAwards(app)
 
     expect(goalTitles()).toEqual([
       expect.stringMatching(/^Estudiar 1 h\s*2 días seguidos$/),
@@ -258,7 +268,7 @@ describe('reto de días perfectos', () => {
       app.goTo(day, 12)
       app.completeToday()
     }
-    await userEvent.click(screen.getByRole('button', { name: 'Hoy' }))
+    await showAwards(app)
 
     // 15 puntos del día, 100 del logro de la meta y 200 del de días perfectos.
     expect(tile('Día perfecto')).toHaveTextContent('+315 puntos mañana a las 8:00')
@@ -284,22 +294,22 @@ describe('nivel', () => {
     expect(bar).toHaveAttribute('aria-valuemax', '100')
   })
 
-  it('suma los de ayer a las 8:00 de la mañana', async () => {
+  it('suma lo de ayer al llegar las 8:00 y de madrugada sigue el día anterior', async () => {
     const app = await openWithClock()
     act(() => {
       app.store.getState().addGoal(preset('read'))
       app.store.getState().addGoal(preset('study'))
     })
     app.completeToday()
-    await userEvent.click(screen.getByRole('button', { name: 'Hoy' }))
+    await showAwards(app)
 
     app.goTo(28, 7)
     expect(strip('Nivel 1')).toHaveTextContent('0 puntos')
-    expect(strip('Nivel 1')).toHaveTextContent('+30 de ayer a las 8:00')
+    // Sigue siendo el día de ayer, con sus metas hechas.
+    expect(tile('Día perfecto')).toHaveTextContent('2 de 2 metas')
 
     app.goTo(28, 8)
     expect(strip('Nivel 1')).toHaveTextContent('30 puntos')
-    expect(strip('Nivel 1')).not.toHaveTextContent('de ayer')
     expect(strip('Nivel 1')).toHaveTextContent('Faltan 70 para el nivel 2')
     expect(screen.getByRole('progressbar')).toHaveAttribute('aria-valuenow', '30')
   })

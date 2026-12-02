@@ -42,8 +42,6 @@
     "progressLabel": "Progress towards level {{next}}",
     "streaks": "Streaks",
     "noStreak": "No streak yet",
-    "pendingPoints_one": "+{{count, number}} from yesterday at 8:00",
-    "pendingPoints_other": "+{{count, number}} from yesterday at 8:00",
     "perfectStreak_one": "{{count}} perfect day in a row",
     "perfectStreak_other": "{{count}} perfect days in a row",
     "bestStreak_one": "Best: {{count}} day",
@@ -242,5 +240,14 @@
   "licenses": {
     "title": "Licenses",
     "intro": "Commitly includes third-party software. Tap each one to read its license."
+  },
+  "summary": {
+    "title": "Your points",
+    "days_one": "Your goals from the day",
+    "days_other": "Your goals from {{count}} days",
+    "daysDetail": "Points for what you did",
+    "perfectDetail": "Perfect days achievement",
+    "back": "Back",
+    "skip": "Skip"
   }
 }

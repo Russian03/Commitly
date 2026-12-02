@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { creditedThrough, dayPoints, levelProgress, totalPoints } from './points'
+import { appDay, dayPoints, levelProgress, totalPoints } from './points'
 import { dataWith, record } from './testing'
 
 describe('dayPoints', () => {
@@ -39,20 +39,21 @@ describe('totalPoints', () => {
   })
 })
 
-describe('creditedThrough', () => {
-  // Cada fila: momento (mes de 0 a 11) y último día cuyos puntos ya cuentan.
+describe('appDay', () => {
+  // Cada fila: momento (mes de 0 a 11) y día de la app.
   it.each([
-    [new Date(2026, 10, 27, 0, 0), '2026-11-25'],
-    [new Date(2026, 10, 27, 7, 59, 59), '2026-11-25'],
-    [new Date(2026, 10, 27, 8, 0), '2026-11-26'],
-    [new Date(2026, 10, 27, 23, 59), '2026-11-26'],
-    [new Date(2027, 0, 1, 7, 0), '2026-12-30'],
-    [new Date(2027, 0, 1, 9, 0), '2026-12-31'],
+    [new Date(2026, 10, 27, 0, 0), '2026-11-26'],
+    [new Date(2026, 10, 27, 2, 0), '2026-11-26'],
+    [new Date(2026, 10, 27, 7, 59, 59), '2026-11-26'],
+    [new Date(2026, 10, 27, 8, 0), '2026-11-27'],
+    [new Date(2026, 10, 27, 23, 59), '2026-11-27'],
+    [new Date(2027, 0, 1, 7, 0), '2026-12-31'],
+    [new Date(2027, 0, 1, 9, 0), '2027-01-01'],
     // Días de cambio de hora en Europa.
-    [new Date(2027, 2, 28, 8, 0), '2027-03-27'],
-    [new Date(2027, 9, 31, 7, 59), '2027-10-29'],
-  ])('a las %s cuentan hasta el %s', (now, day) => {
-    expect(creditedThrough(now)).toBe(day)
+    [new Date(2027, 2, 28, 8, 0), '2027-03-28'],
+    [new Date(2027, 9, 31, 7, 59), '2027-10-30'],
+  ])('a las %s es el día %s', (now, day) => {
+    expect(appDay(now)).toBe(day)
   })
 })
 

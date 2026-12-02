@@ -18,7 +18,7 @@ const setVisibility = (state: DocumentVisibilityState) => {
 
 beforeEach(() => {
   vi.useFakeTimers()
-  vi.setSystemTime(new Date(2026, 10, 27, 23, 59, 0))
+  vi.setSystemTime(new Date(2026, 10, 27, 7, 59, 0))
 })
 
 afterEach(() => {
@@ -28,7 +28,7 @@ afterEach(() => {
 })
 
 describe('useDayWatcher', () => {
-  it('avisa justo después de medianoche, a las 8:00 y otra vez a medianoche', () => {
+  it('avisa a las 8:00 y otra vez cada día a esa hora, no a medianoche', () => {
     const refresh = vi.fn()
     renderHook(() => {
       useDayWatcher(refresh)
@@ -39,14 +39,11 @@ describe('useDayWatcher', () => {
     vi.advanceTimersByTime(1_000)
     expect(refresh).toHaveBeenCalledTimes(1)
 
-    // De las 00:00:01 a las 08:00:01.
-    vi.advanceTimersByTime(8 * 60 * 60 * 1_000 - 1_000)
+    // Hasta las 7:59 de mañana, ni siquiera a medianoche.
+    vi.advanceTimersByTime(24 * 60 * 60 * 1_000 - 1_000)
     expect(refresh).toHaveBeenCalledTimes(1)
     vi.advanceTimersByTime(1_000)
     expect(refresh).toHaveBeenCalledTimes(2)
-
-    vi.advanceTimersByTime(16 * 60 * 60 * 1_000)
-    expect(refresh).toHaveBeenCalledTimes(3)
   })
 
   it('avisa al volver a verse la app, no al ocultarse', () => {

@@ -81,6 +81,7 @@ export function addGoal(data: AppData, today: DayKey, draft: GoalDraft): ActionR
   const current = reconcile(data, today)
   const goal: Goal = { id: `g${current.nextGoalNumber}`, ...clean, removedOn: null }
   return accept({
+    ...current,
     goals: [goal, ...current.goals],
     days: placeFromToday(current.days, today, goal.id, goal.weekdays),
     nextGoalNumber: current.nextGoalNumber + 1,
@@ -135,4 +136,10 @@ export function toggleGoal(data: AppData, today: DayKey, id: GoalId): ActionResu
     ? record.done.filter((other) => other !== id)
     : [...record.done, id]
   return accept({ ...current, days: { ...current.days, [today]: { ...record, done } } })
+}
+
+/** Anota que los puntos hasta `through` ya se han enseñado. Nunca retrocede. */
+export function markLevelSeen(data: AppData, through: DayKey): AppData {
+  if (data.levelSeen !== null && data.levelSeen >= through) return data
+  return { ...data, levelSeen: through }
 }

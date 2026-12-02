@@ -7,7 +7,6 @@ import type { Goal, GoalId } from './goal'
 import { dataWith, EVERY_DAY, record } from './testing'
 
 const TODAY = '2026-11-27'
-const YESTERDAY = '2026-11-26'
 
 const goal = (id: GoalId, removedOn: Goal['removedOn'] = null): Goal => ({
   id,
@@ -26,7 +25,7 @@ const withToday = (done: number, total: number) =>
   })
 
 /** Pasadas las 8:00, que es como se ve casi todo el día. */
-const award = (data: AppData) => todayAward(data, TODAY, YESTERDAY)
+const award = (data: AppData) => todayAward(data, TODAY)
 
 describe('todayAward: estado del día', () => {
   it('sin ninguna meta', () => {
@@ -66,7 +65,7 @@ describe('todayAward: puntos de hoy', () => {
   })
 
   it('no suma al nivel lo de hoy hasta mañana', () => {
-    expect(award(withToday(2, 2))).toMatchObject({ points: 0, pending: 0 })
+    expect(award(withToday(2, 2))).toMatchObject({ points: 0 })
   })
 
   it('cuenta en lo de hoy los logros que se alcanzan hoy', () => {
@@ -92,30 +91,20 @@ describe('todayAward: nivel', () => {
     },
   })
 
-  it('desde las 8:00 cuenta hasta ayer', () => {
-    const result = todayAward(history, TODAY, YESTERDAY)
+  it('cuenta hasta ayer', () => {
+    const result = todayAward(history, TODAY)
 
     // Dos días perfectos de 6 metas, 90 puntos cada uno.
     expect(result.points).toBe(180)
-    expect(result.pending).toBe(0)
     expect(result.progress).toEqual({ level: 2, current: 80, required: 200 })
-  })
-
-  it('antes de las 8:00 lo de ayer está pendiente', () => {
-    const result = todayAward(history, TODAY, '2026-11-25')
-
-    expect(result.points).toBe(90)
-    expect(result.pending).toBe(90)
-    expect(result.progress).toEqual({ level: 1, current: 90, required: 100 })
   })
 
   it('empieza en el nivel 1 sin puntos', () => {
     expect(award(createEmptyData())).toMatchObject({
       points: 0,
-      pending: 0,
       earned: 0,
       progress: { level: 1, current: 0, required: 100 },
-      perfect: { current: 0, best: 0, total: 0 },
+      perfect: { current: 0, best: 0, total: 0, lengths: [] },
       goals: [],
     })
   })
@@ -151,6 +140,6 @@ describe('todayAward: rachas y logros', () => {
   })
 
   it('lleva la cuenta de los días perfectos', () => {
-    expect(award(data).perfect).toEqual({ current: 1, best: 1, total: 1 })
+    expect(award(data).perfect).toMatchObject({ current: 1, best: 1, total: 1 })
   })
 })

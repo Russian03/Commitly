@@ -3,6 +3,7 @@ import type { AppData } from '../domain/appData'
 import type { KeyValueStorage } from './storage'
 
 export const SAMPLE: AppData = {
+  levelSeen: null,
   goals: [
     { id: 'g2', content: { kind: 'custom', title: 'Pintar' }, weekdays: [1, 5], removedOn: null },
     {
