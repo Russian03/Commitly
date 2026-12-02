@@ -3,10 +3,11 @@ export type ColorLevel = 0 | 1 | 2 | 3 | 4
 
 /** El color máximo al que puede aspirar un día según cuántas metas tiene. */
 export function colorCeiling(total: number): ColorLevel {
-  if (total >= 6) return 4
-  if (total >= 5) return 3
-  if (total >= 3) return 2
-  return total >= 1 ? 1 : 0
+  // Los dos verdes más fuertes son el premio de proponerse mucho.
+  if (total >= 10) return 4
+  if (total >= 7) return 3
+  if (total >= 4) return 2
+  return total > 0 ? 1 : 0
 }
 
 /** Porcentaje cumplido aplicado al techo del día. Con algo hecho, al menos nivel 1. */

@@ -91,7 +91,7 @@ test('al cumplir las metas el día se pinta y al tocarlo se cuenta cómo fue', a
   const today = page.getByRole('button', { name: /^27 de noviembre: / })
   await expect(today).toHaveAttribute('data-level', '1')
   await expect(today).toHaveCSS('background-color', 'rgb(191, 229, 207)')
-  await expect(page.getByText('Con 1 meta, el máximo de hoy es el verde 1 de 4.')).toBeVisible()
+  await expect(page.getByText('Hoy el máximo es el verde 1 de 4.')).toBeVisible()
 
   await page.getByRole('button', { name: /^3 de marzo: / }).click()
 

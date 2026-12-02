@@ -16,6 +16,8 @@ import {
 } from './goal'
 import { activeGoals, reconcile } from './history'
 import { modeFor, roundAmount, stepFor, UNIT_IDS } from './units'
+import type { Weight } from './weight'
+import { weightOf, withWeight } from './weight'
 
 export type ActionResult =
   { readonly ok: true; readonly data: AppData } | { readonly ok: false; readonly error: GoalError }
@@ -92,14 +94,17 @@ function withoutAmount(
   return Object.fromEntries(Object.entries(amounts ?? {}).filter(([other]) => other !== id))
 }
 
-function placeInRecord(record: DayRecord, id: GoalId, wanted: boolean): DayRecord {
+function placeInRecord(record: DayRecord, id: GoalId, wanted: boolean, weight: Weight): DayRecord {
   const present = record.scheduled.includes(id)
   if (wanted && !present && record.scheduled.length < MAX_GOALS_PER_DAY) {
-    return { ...record, scheduled: [...record.scheduled, id] }
+    return withWeight({ ...record, scheduled: [...record.scheduled, id] }, id, weight)
   }
+  if (wanted && present) return withWeight(record, id, weight)
   if (!wanted && present) {
     const amounts = withoutAmount(record.amounts, id)
+    const { weights } = withWeight(record, id, 1)
     return {
+      ...(weights ? { weights } : {}),
       scheduled: record.scheduled.filter((other) => other !== id),
       done: record.done.filter((other) => other !== id),
       ...(Object.keys(amounts).length > 0 ? { amounts } : {}),
@@ -117,10 +122,14 @@ function placeFromToday(
   today: DayKey,
   id: GoalId,
   weekdays: readonly Weekday[],
+  weight: Weight = 1,
 ): DayRecords {
   const changes = dayEntries(days)
     .filter(([day]) => day >= today)
-    .map(([day, record]) => [day, placeInRecord(record, id, weekdays.includes(weekdayOf(day)))])
+    .map(([day, record]) => [
+      day,
+      placeInRecord(record, id, weekdays.includes(weekdayOf(day)), weight),
+    ])
   return { ...days, ...(Object.fromEntries(changes) as DayRecords) }
 }
 
@@ -134,7 +143,7 @@ export function addGoal(data: AppData, today: DayKey, draft: GoalDraft): ActionR
   return accept({
     ...current,
     goals: [goal, ...current.goals],
-    days: placeFromToday(current.days, today, goal.id, goal.weekdays),
+    days: placeFromToday(current.days, today, goal.id, goal.weekdays, weightOf(goal)),
     nextGoalNumber: current.nextGoalNumber + 1,
   })
 }
@@ -159,7 +168,7 @@ export function updateGoal(
   if (isAmount(clean.tracking) !== isAmount(existing.tracking)) return reject('bad-tracking')
 
   const current = reconcile(data, today)
-  const days = placeFromToday(current.days, today, id, clean.weekdays)
+  const days = placeFromToday(current.days, today, id, clean.weekdays, weightOf(clean))
   return accept({
     ...current,
     goals: current.goals.map((goal) => (goal.id === id ? { ...goal, ...clean } : goal)),
@@ -203,6 +212,7 @@ function withAmount(
   const reached = limit ? value <= target : value >= target
   const done = record.done.filter((other) => other !== id)
   return {
+    ...(record.weights ? { weights: record.weights } : {}),
     scheduled: record.scheduled,
     done: reached ? [...done, id] : done,
     ...(Object.keys(amounts).length > 0 ? { amounts } : {}),

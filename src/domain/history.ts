@@ -1,9 +1,10 @@
-import type { AppData, DayRecords } from './appData'
+import type { AppData, DayRecord, DayRecords } from './appData'
 import { recordedDays } from './appData'
 import type { DayKey } from './date'
 import { addDays, daysBetween, weekdayOf } from './date'
 import type { Goal, GoalId } from './goal'
 import { MAX_GOALS_PER_DAY } from './goal'
+import { weightOf, withWeight } from './weight'
 
 /** Unos tres años. Evita generar historial sin fin si el reloj del móvil salta al futuro. */
 export const MAX_BACKFILL_DAYS = 1100
@@ -41,7 +42,13 @@ export function reconcile(data: AppData, today: DayKey): AppData {
   const goals = activeGoals(data)
   const days: { -readonly [K in keyof DayRecords]: DayRecords[K] } = { ...data.days }
   for (let day = firstDayToFill(data, today); day <= today; day = addDays(day, 1)) {
-    days[day] = { scheduled: scheduledOn(goals, day), done: [] }
+    const scheduled = scheduledOn(goals, day)
+    days[day] = goals
+      .filter((goal) => scheduled.includes(goal.id))
+      .reduce<DayRecord>((record, goal) => withWeight(record, goal.id, weightOf(goal)), {
+        scheduled,
+        done: [],
+      })
   }
   return { ...data, days }
 }

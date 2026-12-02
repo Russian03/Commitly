@@ -188,13 +188,13 @@ test('una meta con cantidad se anota con dial y contador y se ve en el año', as
   await counter.getByRole('button', { name: 'Más' }).click()
   await counter.getByRole('button', { name: 'Añadir', exact: true }).click()
   await expect(counter).toBeHidden()
-  await expect(card(page, 'Leer')).toHaveAccessibleName('Leer 2 de 20 páginas')
+  await expect(card(page, 'Leer')).toHaveAccessibleName('Leer 2 de 10 páginas')
 
   await page.getByRole('button', { name: 'Año' }).click()
   await page.getByRole('button', { name: /^\d+ de \w+: Hoy/ }).click()
   const day = page.getByRole('dialog')
   await expect(day.getByText('100 ml de 2 L')).toBeVisible()
-  await expect(day.getByText('2 de 20 páginas')).toBeVisible()
+  await expect(day.getByText('2 de 10 páginas')).toBeVisible()
 
   expect(problems).toEqual([])
 })

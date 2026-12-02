@@ -67,12 +67,19 @@ const amounts = z.record(
   z.strictObject({ value: amountValue, target: amountValue.refine((value) => value > 0) }),
 )
 
+const weights = z.record(goalId, z.literal([0.5, 1, 2]))
+
 const dayRecord = z
-  .strictObject({ scheduled: goalIds, done: goalIds, amounts: amounts.optional() })
+  .strictObject({
+    scheduled: goalIds,
+    done: goalIds,
+    amounts: amounts.optional(),
+    weights: weights.optional(),
+  })
   .refine(
-    ({ scheduled, done, amounts: logged }) =>
+    ({ scheduled, done, amounts: logged, weights: weighed }) =>
       done.every((id) => scheduled.includes(id)) &&
-      Object.keys(logged ?? {}).every((id) => scheduled.includes(id as GoalId)),
+      Object.keys({ ...logged, ...weighed }).every((id) => scheduled.includes(id as GoalId)),
   )
 
 /** Lo mínimo para saber con qué versión se guardó un documento. */

@@ -90,7 +90,7 @@ function amount(unit: UnitId, target: number, limit?: true): AmountTracking {
 
 /** Cómo se registra cada meta de ejemplo al crearla. */
 export const PRESET_TRACKING: Readonly<Record<PresetId, Tracking>> = {
-  read: amount('pages', 20),
+  read: amount('pages', 10),
   study: amount('min', 60),
   exercise: amount('min', 30),
   run: amount('km', 5),

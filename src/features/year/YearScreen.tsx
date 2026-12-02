@@ -24,10 +24,10 @@ import { dayDescriber } from './yearText'
 /** Hasta qué verde se puede llegar hoy, o nada si hoy no toca ninguna meta. */
 function scaleCaption(today: DaySummary | null, t: TFunction): string | null {
   if (!today || today.rest) return null
-  const ceiling = colorCeiling(today.total)
+  const ceiling = colorCeiling(today.weight)
   if (today.level === 4) return t('year.scale.reached')
   if (ceiling === 4) return t('year.scale.reachable')
-  return t('year.scale.limited', { count: today.total, ceiling })
+  return t('year.scale.limited', { ceiling })
 }
 
 /** El año entero de un vistazo: un cuadro por día, más verde cuanto mejor fue. */
@@ -114,7 +114,7 @@ export function YearScreen() {
       />
       <div className={styles.below}>
         <ColorLegend
-          ceiling={colorCeiling(todaySummary?.total ?? 0)}
+          ceiling={colorCeiling(todaySummary?.weight ?? 0)}
           caption={scaleCaption(todaySummary, t)}
         />
         {selectedCell ? (

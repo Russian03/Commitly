@@ -114,8 +114,7 @@
     "less": "Less",
     "more": "More",
     "scale": {
-      "limited_one": "With {{count}} goal, today tops out at green {{ceiling}} of 4.",
-      "limited_other": "With {{count}} goals, today tops out at green {{ceiling}} of 4.",
+      "limited": "Today's maximum is green {{ceiling}} of 4.",
       "reachable": "You can reach the deepest green today.",
       "reached": "Deepest green reached."
     },

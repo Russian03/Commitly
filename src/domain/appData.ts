@@ -10,6 +10,8 @@ export interface DayRecord {
    * tenía la meta ese día, para que el historial no cambie si luego se edita.
    */
   readonly amounts?: Readonly<Partial<Record<GoalId, Amount>>> | undefined
+  /** Cuánto cuenta cada meta ese día, solo las que no valen 1 (ver `weight.ts`). */
+  readonly weights?: Readonly<Partial<Record<GoalId, 0.5 | 1 | 2>>> | undefined
 }
 
 export interface Amount {
