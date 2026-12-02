@@ -265,7 +265,7 @@
     },
     "network": {
       "title": "Sin conexión",
-      "body": "La app no pide ningún permiso de Android, ni siquiera acceso a Internet. No recoge estadísticas ni muestra publicidad."
+      "body": "La app no tiene acceso a Internet. No recoge estadísticas ni muestra publicidad. Solo pide permiso para las notificaciones, que se programan en el propio móvil, y para volver a programarlas al reiniciarlo."
     },
     "backup": {
       "title": "Copias de seguridad",
@@ -273,7 +273,7 @@
     },
     "erase": {
       "title": "Borrarlos",
-      "body": "En Ajustes, «Borrar datos» elimina las metas, el historial y las copias de datos dañados. El idioma se conserva hasta que desinstales la app."
+      "body": "En Ajustes, «Borrar datos» elimina las metas, el historial y las copias de datos dañados. El idioma y los recordatorios se conservan hasta que desinstales la app."
     },
     "links": {
       "title": "Enlaces",
@@ -293,5 +293,38 @@
     "perfectDetail": "Logro de días perfectos",
     "back": "Volver",
     "skip": "Saltar"
+  },
+  "notifications": {
+    "ask": {
+      "title": "¿Quieres recordatorios?",
+      "body": "Te avisamos a lo largo del día de lo que te falte. Puedes apagarlos en Ajustes.",
+      "yes": "Activar",
+      "no": "Ahora no"
+    },
+    "setting": {
+      "title": "Notificaciones",
+      "label": "Recordatorios",
+      "hint": "A las 8:00, un par a lo largo del día, a las 20:30 y, si hay racha en juego, a las 22:00.",
+      "denied": "Android no las permite. Actívalas en los ajustes del móvil, en Commitly."
+    },
+    "start": {
+      "title": "Empieza el día",
+      "body_one": "Hoy tienes {{count}} meta. Entra a ver tus puntos.",
+      "body_other": "Hoy tienes {{count}} metas. Entra a ver tus puntos."
+    },
+    "nudge": {
+      "title": "¿Cómo vas?",
+      "first": "Aún te espera: {{goal}}.",
+      "second": "¿Un rato para «{{goal}}»?"
+    },
+    "pending": {
+      "title": "Metas pendientes",
+      "body_one": "Te queda {{count}} meta por cumplir hoy.",
+      "body_other": "Te quedan {{count}} metas por cumplir hoy."
+    },
+    "streak": {
+      "title": "Racha en peligro",
+      "body": "Cumple lo que falta antes de acostarte para no perderla."
+    }
   }
 }

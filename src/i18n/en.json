@@ -265,7 +265,7 @@
     },
     "network": {
       "title": "Offline",
-      "body": "The app requests no Android permissions, not even Internet access. It collects no statistics and shows no ads."
+      "body": "The app has no Internet access. It collects no statistics and shows no ads. It only asks for permission to show notifications, which are scheduled on the phone itself, and to schedule them again after a restart."
     },
     "backup": {
       "title": "Backups",
@@ -273,7 +273,7 @@
     },
     "erase": {
       "title": "Deleting it",
-      "body": "In Settings, “Delete data” removes your goals, history and any copies of damaged data. Your language is kept until you uninstall the app."
+      "body": "In Settings, “Delete data” removes your goals, history and any copies of damaged data. Your language and reminder choice are kept until you uninstall the app."
     },
     "links": {
       "title": "Links",
@@ -293,5 +293,38 @@
     "perfectDetail": "Perfect days achievement",
     "back": "Back",
     "skip": "Skip"
+  },
+  "notifications": {
+    "ask": {
+      "title": "Want reminders?",
+      "body": "We will tell you during the day what is left. You can turn them off in Settings.",
+      "yes": "Turn on",
+      "no": "Not now"
+    },
+    "setting": {
+      "title": "Notifications",
+      "label": "Reminders",
+      "hint": "At 8:00, a couple during the day, at 20:30 and, if a streak is at stake, at 22:00.",
+      "denied": "Android is blocking them. Allow them in your phone settings, under Commitly."
+    },
+    "start": {
+      "title": "A new day",
+      "body_one": "You have {{count}} goal today. Come and see your points.",
+      "body_other": "You have {{count}} goals today. Come and see your points."
+    },
+    "nudge": {
+      "title": "How is it going?",
+      "first": "Still waiting for you: {{goal}}.",
+      "second": "Got a moment for “{{goal}}”?"
+    },
+    "pending": {
+      "title": "Goals left",
+      "body_one": "You have {{count}} goal left today.",
+      "body_other": "You have {{count}} goals left today."
+    },
+    "streak": {
+      "title": "Streak at risk",
+      "body": "Finish what is left before bed so you keep it."
+    }
   }
 }

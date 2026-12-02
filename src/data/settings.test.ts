@@ -7,15 +7,18 @@ const load = (raw?: string) =>
 
 describe('ajustes guardados', () => {
   it('sin nada guardado es el español', async () => {
-    expect(await load()).toEqual({ language: 'es' })
-    expect(DEFAULT_SETTINGS).toEqual({ language: 'es' })
+    expect(await load()).toEqual({ language: 'es', notifications: null })
+    expect(DEFAULT_SETTINGS).toEqual({ language: 'es', notifications: null })
   })
 
   it('devuelve lo guardado', async () => {
     const storage = memoryStorage()
-    await createSettingsRepository(storage).save({ language: 'en' })
+    await createSettingsRepository(storage).save({ language: 'en', notifications: null })
 
-    expect(await createSettingsRepository(storage).load()).toEqual({ language: 'en' })
+    expect(await createSettingsRepository(storage).load()).toEqual({
+      language: 'en',
+      notifications: null,
+    })
   })
 
   it.each(['roto', '[]', '"es"', 'null'])('ignora un documento sin sentido: %s', async (raw) => {
@@ -24,9 +27,13 @@ describe('ajustes guardados', () => {
 
   // «system» y «reduceMotion» los guardaban versiones anteriores.
   it('conserva lo que sí entiende y olvida lo que ya no existe', async () => {
-    expect(await load('{"language":"system","reduceMotion":true}')).toEqual({ language: 'es' })
+    expect(await load('{"language":"system","reduceMotion":true}')).toEqual({
+      language: 'es',
+      notifications: null,
+    })
     expect(await load('{"language":"en","reduceMotion":true,"nuevo":1}')).toEqual({
       language: 'en',
+      notifications: null,
     })
   })
 
@@ -47,8 +54,8 @@ describe('ajustes guardados', () => {
       },
     })
 
-    const first = repository.save({ language: 'es' })
-    const second = repository.save({ language: 'en' })
+    const first = repository.save({ language: 'es', notifications: null })
+    const second = repository.save({ language: 'en', notifications: null })
     await Promise.resolve()
     release()
     await Promise.all([first, second])

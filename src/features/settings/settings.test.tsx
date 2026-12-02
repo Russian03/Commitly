@@ -191,7 +191,7 @@ describe('privacidad', () => {
     expect(title()).toHaveTextContent('Privacidad')
     expect(title()).toHaveFocus()
     expect(screen.queryByRole('navigation')).not.toBeInTheDocument()
-    expect(screen.getByText(/ni siquiera acceso a Internet/)).toBeInTheDocument()
+    expect(screen.getByText(/no tiene acceso a Internet/)).toBeInTheDocument()
 
     await click('Volver')
 
@@ -233,7 +233,7 @@ describe('en inglés', () => {
     expect(title()).toHaveTextContent('Settings')
 
     await click(/^Privacy/)
-    expect(screen.getByText(/not even Internet access/)).toBeInTheDocument()
+    expect(screen.getByText(/no Internet access/)).toBeInTheDocument()
     await click('Back')
     await click(/^Licenses/)
 

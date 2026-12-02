@@ -9,8 +9,14 @@ There are no accounts or servers.
 
 ## Offline
 
-The app requests no Android permissions, not even Internet access. It collects no
-statistics, shows no ads and opts out of the system web engine's usage metrics.
+The app has no Internet access. It collects no statistics, shows no ads and opts out of the
+system web engine's usage metrics.
+
+## Notifications
+
+Reminders are optional and scheduled on the phone itself. The only Android permissions are the
+ones they need: showing notifications, scheduling them again after a restart and waking the
+phone for a moment to post them.
 
 ## Backups
 
@@ -20,7 +26,7 @@ made by phone manufacturers are outside its control. If you uninstall it, the da
 ## Deleting your data
 
 In **Settings**, "Delete data" removes your goals, history and any copies of damaged data.
-Your language is kept until you uninstall the app.
+Your language and reminder choice are kept until you uninstall the app.
 
 ## Links
 

@@ -9,10 +9,14 @@ package="$("$aapt2" dump packagename "$apk")"
 permissions="$("$aapt2" dump permissions "$apk")"
 manifest="$("$aapt2" dump xmltree "$apk" --file AndroidManifest.xml)"
 
-# Único permiso admitido: el interno que AndroidX declara para la propia app.
-allowed="$package.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION"
+# Los admitidos: el interno que AndroidX declara para la propia app y los de las notificaciones
+# locales (enseñarlas, reprogramarlas al reiniciar y despertar un instante para publicarlas).
+allowed="$package.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION
+android.permission.POST_NOTIFICATIONS
+android.permission.RECEIVE_BOOT_COMPLETED
+android.permission.WAKE_LOCK"
 requested="$(sed -n "s/^uses-permission[^:]*: name='\([^']*\)'.*/\1/p" <<<"$permissions")"
-unexpected="$(grep -vxF -e "$allowed" -e '' <<<"$requested" || true)"
+unexpected="$(grep -vxF -f <(printf '%s\n' "$allowed") <<<"$requested" | grep -v '^$' || true)"
 
 failed=0
 if [[ -n "$unexpected" ]]; then

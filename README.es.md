@@ -9,12 +9,15 @@ día del año se pinta de un verde más intenso.
 
 > **Estado:** en desarrollo. Todavía no hay versión descargable.
 
-## Previsto para la primera versión
+## Funciones
 
-- **Tareas:** metas diarias en los días que elijas, de ejemplo o propias.
-- **Hoy:** tu galardón del día, racha, nivel y puntos.
-- **Año:** todos los días del año de un vistazo.
-- **Ajustes:** idioma (español e inglés) y tus datos.
+- **Tareas:** metas diarias en los días que elijas, de ejemplo o propias. Se marcan o se anota
+  una cantidad (páginas, minutos, mililitros, km o millas).
+- **Galardones:** la medalla del día, rachas, nivel y puntos.
+- **Año:** todos los días del año de un vistazo, y qué hiciste cada uno.
+- **Widget:** las últimas semanas y lo que falta hoy, en la pantalla de inicio.
+- **Recordatorios:** notificaciones locales opcionales.
+- **Ajustes:** idioma (español e inglés), recordatorios y tus datos.
 
 Primero Android, distribuida como APK en las Releases de GitHub.
 
@@ -30,7 +33,7 @@ pnpm test:e2e      # pruebas de extremo a extremo (antes: pnpm exec playwright i
 pnpm android:apk   # APK de depuración en android/app/build/outputs/apk/debug/
 ```
 
-La app no pide ningún permiso de Android, ni siquiera acceso a Internet. Ver
+La app no tiene acceso a Internet; sus únicos permisos de Android son para los recordatorios locales. Ver
 [Privacidad](docs/PRIVACIDAD.md).
 
 ## Créditos
