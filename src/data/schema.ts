@@ -11,7 +11,7 @@ import {
 } from '../domain/goal'
 import { z } from './zod'
 
-export const SCHEMA_VERSION = 2
+export const SCHEMA_VERSION = 3
 
 const dayKey = z.custom<DayKey>((value) => typeof value === 'string' && parseDayKey(value) !== null)
 
@@ -59,6 +59,7 @@ export const documentSchema = z
     goals: z.array(goal),
     days: z.record(dayKey, dayRecord),
     nextGoalNumber: z.int().min(1),
+    levelSeen: dayKey.nullable(),
   })
   .refine(({ goals, days, nextGoalNumber }) => {
     const known = new Set(goals.map(({ id }) => id))

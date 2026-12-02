@@ -146,14 +146,18 @@ test('Escape cierra las páginas de una en una', async ({ page }) => {
   await expect(title(page)).toHaveAccessibleName('Tu día perfecto!')
 })
 
-test('a medianoche la lista pasa al día nuevo sin tocar nada', async ({ page }) => {
+test('a las 8:00 la lista pasa al día nuevo sin tocar nada', async ({ page }) => {
   await page.clock.install({ time: new Date(2026, 10, 27, 23, 58) })
   await page.goto('/')
   await addPreset(page, 'Leer 20 páginas')
   await card(page, 'Leer 20 páginas').click()
   await expect(card(page, 'Leer 20 páginas')).toHaveAttribute('aria-pressed', 'true')
 
-  await page.clock.runFor('03:00')
+  // De madrugada siguen las metas de ayer.
+  await page.clock.runFor('03:00:00')
+  await expect(card(page, 'Leer 20 páginas')).toHaveAttribute('aria-pressed', 'true')
+
+  await page.clock.runFor('05:03:00')
 
   await expect(card(page, 'Leer 20 páginas')).toHaveAttribute('aria-pressed', 'false')
 })

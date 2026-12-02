@@ -1,20 +1,23 @@
 import { useEffect } from 'react'
-import { POINTS_HOUR } from '../domain/points'
+import { DAY_START_HOUR } from '../domain/points'
 import { onResume } from '../platform/lifecycle'
 
-/** Hasta la próxima medianoche o la hora a la que se suman los puntos, lo que llegue antes. */
+/** Hasta el próximo cambio de día, que llega a las 8:00. */
 function millisToNextChange(now: Date): number {
-  // Un segundo de margen para que el reloj ya marque el día o la hora nuevos.
-  const at = (days: number, hour: number) =>
-    new Date(now.getFullYear(), now.getMonth(), now.getDate() + days, hour, 0, 1).getTime()
-  const upcoming = [at(0, POINTS_HOUR), at(1, 0)].filter((time) => time > now.getTime())
-  return Math.min(...upcoming) - now.getTime()
+  // Un segundo de margen para que el reloj ya marque la hora nueva.
+  const at = (days: number) =>
+    new Date(
+      now.getFullYear(),
+      now.getMonth(),
+      now.getDate() + days,
+      DAY_START_HOUR,
+      0,
+      1,
+    ).getTime()
+  return (at(0) > now.getTime() ? at(0) : at(1)) - now.getTime()
 }
 
-/**
- * Avisa a medianoche, a la hora de los puntos y cada vez que se vuelve a la app. `refresh` debe
- * ser estable.
- */
+/** Avisa cuando empieza el día y cada vez que se vuelve a la app. `refresh` debe ser estable. */
 export function useDayWatcher(refresh: () => void): void {
   useEffect(() => {
     let timer: ReturnType<typeof setTimeout>

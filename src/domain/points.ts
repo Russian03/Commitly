@@ -3,8 +3,8 @@ import { dayEntries } from './appData'
 import type { DayKey } from './date'
 import { addDays, toDayKey } from './date'
 
-/** Hora de la mañana a la que se suman al nivel los puntos del día anterior. */
-export const POINTS_HOUR = 8
+/** Hora a la que empieza cada día: hasta entonces siguen las metas del día anterior. */
+export const DAY_START_HOUR = 8
 
 const POINTS_PER_GOAL = 10
 const PERFECT_BONUS_PER_GOAL = 5
@@ -16,9 +16,10 @@ export function dayPoints(done: number, total: number): number {
   return done * POINTS_PER_GOAL + bonus
 }
 
-/** El último día cuyos puntos ya cuentan en este momento. */
-export function creditedThrough(now: Date): DayKey {
-  return addDays(toDayKey(now), now.getHours() >= POINTS_HOUR ? -1 : -2)
+/** El día de la app en este momento: de madrugada todavía es el de ayer. */
+export function appDay(now: Date): DayKey {
+  const day = toDayKey(now)
+  return now.getHours() >= DAY_START_HOUR ? day : addDays(day, -1)
 }
 
 /** Los puntos de todos los días hasta `through`, incluido. */
@@ -36,12 +37,18 @@ export interface LevelProgress {
   readonly required: number
 }
 
+/** Lo que cuesta pasar del nivel `level` al siguiente. */
+export const levelCost = (level: number): number => level * LEVEL_STEP
+
+/** Los puntos que hacen falta en total para llegar al nivel `level`. */
+export const levelStart = (level: number): number => (LEVEL_STEP * level * (level - 1)) / 2
+
 export function levelProgress(points: number): LevelProgress {
   let level = 1
   let current = points
-  while (current >= level * LEVEL_STEP) {
-    current -= level * LEVEL_STEP
+  while (current >= levelCost(level)) {
+    current -= levelCost(level)
     level += 1
   }
-  return { level, current, required: level * LEVEL_STEP }
+  return { level, current, required: levelCost(level) }
 }

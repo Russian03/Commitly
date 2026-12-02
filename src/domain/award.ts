@@ -27,10 +27,8 @@ export interface Award {
   readonly day: DaySummary
   /** Lo que lleva ganado hoy, con logros incluidos. */
   readonly earned: number
-  /** Puntos que ya cuentan para el nivel. */
+  /** Puntos de los días anteriores a hoy, que ya cuentan para el nivel. */
   readonly points: number
-  /** Puntos de ayer que aún no se han sumado. */
-  readonly pending: number
   readonly progress: LevelProgress
   readonly perfect: Run
   /** Logros por número de días perfectos en total. */
@@ -45,26 +43,24 @@ function stateOf(day: DaySummary, hasGoals: boolean): AwardState {
   return day.done > 0 ? 'partial' : 'pending'
 }
 
-/** Todo lo que enseñan los galardones. `credited` es el último día cuyos puntos ya cuentan. */
-export function todayAward(data: AppData, today: DayKey, credited: DayKey): Award {
+/** Todo lo que enseñan los galardones. */
+export function todayAward(data: AppData, today: DayKey): Award {
   const day = summarizeDay(data.days[today] ?? { scheduled: [], done: [] })
   const goals = activeGoals(data)
   const yesterday = addDays(today, -1)
-  const upToYesterday = experience(data, yesterday)
-  const points = credited === yesterday ? upToYesterday : experience(data, credited)
+  const points = experience(data, yesterday)
   const perfect = perfectRun(data, today)
   return {
     state: stateOf(day, goals.length > 0),
     day,
-    earned: experience(data, today) - upToYesterday,
+    earned: experience(data, today) - points,
     points,
-    pending: upToYesterday - points,
     progress: levelProgress(points),
     perfect,
     milestones: achievements(perfect.total, PERFECT_REWARD_PER_DAY),
     goals: goals.map((goal) => {
       const run = goalRun(data, today, goal.id)
-      return { goal, run, achievements: achievements(run.best, GOAL_REWARD_PER_DAY) }
+      return { goal, run, achievements: achievements(run.current, GOAL_REWARD_PER_DAY) }
     }),
   }
 }

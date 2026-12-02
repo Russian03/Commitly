@@ -1,5 +1,5 @@
-import { StarIcon } from '@phosphor-icons/react/Star'
 import type { TFunction } from 'i18next'
+import { StarIcon } from '@phosphor-icons/react/Star'
 import { useTranslation } from 'react-i18next'
 import type { Award } from '../../domain/award'
 import { todayAward } from '../../domain/award'
@@ -29,12 +29,10 @@ export function TodayScreen() {
   const { t } = useTranslation()
   const data = useApp((state) => state.data)
   const today = useApp((state) => state.today)
-  const credited = useApp((state) => state.creditedThrough)
 
-  const award = todayAward(data, today, credited)
-  const { state, day, points, pending, progress, perfect, milestones, goals } = award
+  const award = todayAward(data, today)
+  const { state, day, points, progress, perfect, milestones, goals } = award
   const next = progress.level + 1
-  const total = t('today.totalPoints', { count: points })
 
   return (
     <Screen>
@@ -58,7 +56,7 @@ export function TodayScreen() {
               label: t('today.progressLabel', { next }),
             }}
             details={[
-              pending > 0 ? `${total} · ${t('today.pendingPoints', { count: pending })}` : total,
+              t('today.totalPoints', { count: points }),
               t('today.toNext', { count: progress.required - progress.current, next }),
             ]}
           />

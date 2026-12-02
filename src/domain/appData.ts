@@ -15,10 +15,12 @@ export interface AppData {
   readonly goals: readonly Goal[]
   readonly days: DayRecords
   readonly nextGoalNumber: number
+  /** Último día cuyos puntos ya se han enseñado subiendo al nivel; `null` si ninguno. */
+  readonly levelSeen: DayKey | null
 }
 
 export function createEmptyData(): AppData {
-  return { goals: [], days: {}, nextGoalNumber: 1 }
+  return { goals: [], days: {}, nextGoalNumber: 1, levelSeen: null }
 }
 
 export function recordedDays(data: AppData): DayKey[] {

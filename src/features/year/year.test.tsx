@@ -18,6 +18,8 @@ async function openApp(start = new Date(2026, 10, 27, 12), language: 'es' | 'en'
     clock.now = date
     act(() => {
       state().refreshDay()
+      // Estas pruebas miran el año, no la ventana de puntos.
+      state().dismissSummary()
     })
   }
   /** Añade las primeras `total` metas de ejemplo y cumple las `done` primeras. */
