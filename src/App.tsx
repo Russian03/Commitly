@@ -1,6 +1,7 @@
 import { domMax, LazyMotion, MotionConfig } from 'motion/react'
 import styles from './App.module.css'
 import { Shell } from './app/Shell'
+import { CatchUpScreen } from './features/summary/CatchUpScreen'
 import { StatusScreen } from './app/StatusScreen'
 import { useLanguage } from './app/useLanguage'
 import { useSplash } from './app/useSplash'
@@ -21,6 +22,7 @@ export function App() {
       <MotionConfig reducedMotion="user">
         <div className={styles.app}>
           {status !== 'ready' ? <StatusScreen /> : covered ? null : <Shell />}
+          {status === 'ready' && !covered ? <CatchUpScreen /> : null}
         </div>
       </MotionConfig>
     </LazyMotion>

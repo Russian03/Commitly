@@ -58,17 +58,33 @@ test('al completar el día se celebra y suben las rachas', async ({ page, baseUR
   expect(problems).toEqual([])
 })
 
-test('los puntos se suman a las 8:00 del día siguiente', async ({ page }) => {
+test('a las 8:00 empieza el día y una ventana suma los puntos de ayer al nivel', async ({
+  page,
+}) => {
   await page.clock.install({ time: new Date(2026, 10, 27, 23, 0) })
   await page.goto('/')
   await addPreset(page, 'Leer 20 páginas')
   await card(page, 'Leer 20 páginas').click()
-  await button(page, 'Hoy').click()
 
+  // Hasta las 7:59 sigue siendo el día de ayer, ya cumplido.
   await page.clock.fastForward('08:59:50')
-  await expect(page.getByText('0 puntos · +15 de ayer a las 8:00')).toBeVisible()
+  await button(page, 'Hoy').click()
+  await expect(page.getByRole('heading', { name: 'Día perfecto', exact: true })).toBeVisible()
 
+  await button(page, 'Tareas').click()
   await page.clock.fastForward('00:15')
+
+  // La primera vez del día sale la ventana con los puntos de ayer subiendo al nivel.
+  const dialog = page.getByRole('dialog', { name: 'Tus puntos' })
+  await expect(dialog).toBeVisible()
+  await expect(dialog.getByText('Nivel 1')).toBeVisible()
+  await dialog.getByRole('button', { name: 'Saltar' }).click()
+  await expect(dialog.getByText('15 puntos', { exact: true })).toBeVisible()
+  await dialog.getByRole('button', { name: 'Volver' }).click()
+
+  await expect(dialog).toHaveCount(0)
+  await expect(card(page, 'Leer 20 páginas')).toHaveAttribute('aria-pressed', 'false')
+  await button(page, 'Hoy').click()
   await expect(page.getByText('15 puntos', { exact: true })).toBeVisible()
 })
 
