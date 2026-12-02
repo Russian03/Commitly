@@ -4,7 +4,7 @@ import { decodeDocument, encodeDocument, migrate } from './document'
 import { SAMPLE } from './testing'
 
 const document = (changes: Record<string, unknown> = {}) =>
-  JSON.stringify({ schemaVersion: 3, ...SAMPLE, ...changes })
+  JSON.stringify({ schemaVersion: 4, ...SAMPLE, ...changes })
 
 const withGoal = (changes: Record<string, unknown>) =>
   document({ goals: [{ ...SAMPLE.goals[0], ...changes }, SAMPLE.goals[1]] })
@@ -27,7 +27,7 @@ describe('encodeDocument', () => {
   })
 
   it('anota la versión del esquema', () => {
-    expect(JSON.parse(encodeDocument(SAMPLE))).toMatchObject({ schemaVersion: 3 })
+    expect(JSON.parse(encodeDocument(SAMPLE))).toMatchObject({ schemaVersion: 4 })
   })
 
   it('guarda la imagen elegida para una meta propia', () => {
@@ -100,12 +100,51 @@ describe('decodeDocument', () => {
   })
 
   it.each([1, 2])('lee los datos guardados con la versión %i sin perder nada', (schemaVersion) => {
-    const old = Object.fromEntries(Object.entries(SAMPLE).filter(([key]) => key !== 'levelSeen'))
+    const withoutTracking = SAMPLE.goals.map((goal) =>
+      Object.fromEntries(Object.entries(goal).filter(([key]) => key !== 'tracking')),
+    )
+    const old = {
+      ...Object.fromEntries(Object.entries(SAMPLE).filter(([key]) => key !== 'levelSeen')),
+      goals: withoutTracking,
+    }
 
     expect(decodeDocument(JSON.stringify({ schemaVersion, ...old }))).toEqual({
       status: 'ok',
       data: { ...SAMPLE, levelSeen: null },
     })
+  })
+
+  it('lee los datos de la versión 3 dando a cada meta su forma de anotarse', () => {
+    const goals = SAMPLE.goals.map((goal) =>
+      Object.fromEntries(Object.entries(goal).filter(([key]) => key !== 'tracking')),
+    )
+
+    expect(decodeDocument(document({ schemaVersion: 3, goals }))).toEqual({
+      status: 'ok',
+      data: SAMPLE,
+    })
+  })
+
+  it('guarda y lee lo anotado en las metas con cantidad', () => {
+    const data = {
+      ...SAMPLE,
+      days: {
+        ...SAMPLE.days,
+        '2026-11-26': { scheduled: ['g1'], done: [], amounts: { g1: { value: 12.5, target: 20 } } },
+      },
+    } as const
+
+    expect(decodeDocument(encodeDocument(data))).toEqual({ status: 'ok', data })
+  })
+
+  it.each([
+    ['una cantidad de una meta que ese día no tocaba', { g2: { value: 1, target: 2 } }],
+    ['una cantidad negativa', { g1: { value: -1, target: 2 } }],
+    ['un objetivo en cero', { g1: { value: 1, target: 0 } }],
+  ])('descarta %s', (_name, amounts) => {
+    const raw = withDay('2026-11-26', { scheduled: ['g1'], done: [], amounts })
+
+    expect(decodeDocument(raw)).toEqual({ status: 'corrupt' })
   })
 
   it('guarda y lee hasta qué día se enseñaron los puntos', () => {
@@ -115,9 +154,9 @@ describe('decodeDocument', () => {
   })
 
   it('reconoce datos de una versión más nueva de la app', () => {
-    expect(decodeDocument(document({ schemaVersion: 4, algo: 'nuevo' }))).toEqual({
+    expect(decodeDocument(document({ schemaVersion: 5, algo: 'nuevo' }))).toEqual({
       status: 'unsupported',
-      version: 4,
+      version: 5,
     })
   })
 

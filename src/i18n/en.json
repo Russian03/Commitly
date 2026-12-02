@@ -18,6 +18,44 @@
     "add": "Add new goal",
     "done": "Done"
   },
+  "units": {
+    "km": "km",
+    "mi": "miles",
+    "ml": "ml",
+    "min": "min",
+    "pages": "pages",
+    "pieces": "pieces",
+    "times": "times",
+    "l": "L",
+    "h": "h",
+    "m": "m"
+  },
+  "tracking": {
+    "mode": "How it's logged",
+    "modes": {
+      "check": "Check",
+      "amount": "Amount"
+    },
+    "target": "Target",
+    "limit": "Limit",
+    "invalid": "Enter a number above zero, up to {{max}}.",
+    "less": "Down 5",
+    "more": "Up 5"
+  },
+  "amount": {
+    "progress": "{{value}} of {{target}}",
+    "close": "Done",
+    "dial": "Amount to log",
+    "total": "Today's total",
+    "unit": "Unit",
+    "limit": "{{value}} · max {{target}}",
+    "less": "Less",
+    "more": "More",
+    "max": "Maximum: {{value}}",
+    "add": "Add",
+    "remove": "Remove",
+    "cancel": "Cancel"
+  },
   "today": {
     "title": "Awards",
     "state": {
@@ -59,6 +97,10 @@
     "partial": "{{value}} of {{target}}"
   },
   "year": {
+    "goal": {
+      "done": "Done",
+      "notDone": "Not done"
+    },
     "title": "Year {{year}}",
     "days": "Days of {{year}}",
     "previous": "Previous year",
@@ -111,15 +153,15 @@
   },
   "goals": {
     "presets": {
-      "read": "Read 20 pages",
-      "study": "Study 1 h",
-      "exercise": "Exercise 30 min",
+      "read": "Read",
+      "study": "Study",
+      "exercise": "Exercise",
       "run": "Go for a run",
       "bike": "Go cycling",
-      "water": "Drink 2 L of water",
-      "fruit": "Eat 3 pieces of fruit",
+      "water": "Drink water",
+      "fruit": "Eat fruit",
       "diet": "Stick to the diet",
-      "meditate": "Meditate 10 min",
+      "meditate": "Meditate",
       "journal": "Write in a journal",
       "sleep": "Sleep before 11 pm",
       "wakeUp": "Wake up early",
@@ -127,7 +169,7 @@
       "skincare": "Do skincare",
       "chores": "Housework",
       "inbox": "Digital tidy-up",
-      "social": "Max. 1 h 30 on social"
+      "social": "Time on social"
     },
     "categories": {
       "read": "Reading",
@@ -193,7 +235,9 @@
       "duplicate": "You already have that goal.",
       "day-full": "One of those days already has 12 goals.",
       "not-found": "That goal no longer exists.",
-      "not-scheduled": "That goal is not due today."
+      "not-scheduled": "That goal is not due today.",
+      "bad-tracking": "Check the target and the step.",
+      "wrong-mode": "This goal is logged a different way."
     }
   },
   "status": {

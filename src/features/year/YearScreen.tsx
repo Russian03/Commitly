@@ -8,6 +8,7 @@ import { yearOf } from '../../domain/date'
 import { colorCeiling } from '../../domain/level'
 import type { DaySummary } from '../../domain/summary'
 import { summarizeDay } from '../../domain/summary'
+import { goalsForDay } from '../../domain/selectors'
 import { defaultDay, recordedYears, yearCells } from '../../domain/year'
 import { useApp } from '../../state/context'
 import { IconButton } from '../../ui/design/IconButton'
@@ -15,6 +16,7 @@ import { Screen } from '../../ui/design/Screen'
 import { ScreenTitle } from '../../ui/design/Titles'
 import { ColorLegend } from './ColorLegend'
 import { DayDetail, NoDayDetail } from './DayDetail'
+import { DayGoalsSheet } from './DayGoalsSheet'
 import { YearGrid } from './YearGrid'
 import styles from './YearScreen.module.css'
 import { dayDescriber } from './yearText'
@@ -37,6 +39,8 @@ export function YearScreen() {
   const [chosenYear, setChosenYear] = useState<number | null>(null)
   // La última casilla tocada y si sigue elegida. Al entrar no hay ninguna.
   const [touched, setTouched] = useState<{ day: DayKey; open: boolean } | null>(null)
+  // El día cuya ventana de metas se ha cerrado: seguirá elegido, pero sin la ventana.
+  const [closed, setClosed] = useState<DayKey | null>(null)
 
   const current = yearOf(today)
   const years = recordedYears(data, today)
@@ -48,6 +52,7 @@ export function YearScreen() {
   // Estable, para que las casillas memorizadas no se rehagan.
   const toggle = useCallback((day: DayKey) => {
     setTouched((previous) => ({ day, open: !(previous?.open && previous.day === day) }))
+    setClosed(null)
   }, [])
 
   const describe = useMemo(() => dayDescriber(t, i18n.language), [t, i18n.language])
@@ -62,6 +67,8 @@ export function YearScreen() {
     [cells, describe],
   )
   const selectedCell = cells.find((cell) => cell.day === selected)
+  const dayGoals =
+    selectedCell && selectedCell.timing !== 'future' ? goalsForDay(data, selectedCell.day) : []
   const record = data.days[today]
   const todaySummary = record ? summarizeDay(record) : null
 
@@ -116,6 +123,15 @@ export function YearScreen() {
           <NoDayDetail />
         )}
       </div>
+      {selectedCell && dayGoals.length > 0 && closed !== selectedCell.day ? (
+        <DayGoalsSheet
+          title={describe(selectedCell).title}
+          goals={dayGoals}
+          onClose={() => {
+            setClosed(selectedCell.day)
+          }}
+        />
+      ) : null}
     </Screen>
   )
 }

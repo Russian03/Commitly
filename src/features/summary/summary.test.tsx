@@ -27,6 +27,7 @@ function afterAbsence(today: DayKey): AppData {
       preset: index === 0 ? ('read' as const) : ('study' as const),
     },
     weekdays: EVERY_DAY,
+    tracking: { mode: 'check' as const },
     removedOn: null,
   }))
   const perfect = Object.fromEntries(

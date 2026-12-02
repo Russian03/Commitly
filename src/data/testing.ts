@@ -1,14 +1,22 @@
 /** Utilidades para las pruebas de la capa de datos. */
 import type { AppData } from '../domain/appData'
+import { PRESET_TRACKING } from '../domain/goal'
 import type { KeyValueStorage } from './storage'
 
 export const SAMPLE: AppData = {
   levelSeen: null,
   goals: [
-    { id: 'g2', content: { kind: 'custom', title: 'Pintar' }, weekdays: [1, 5], removedOn: null },
+    {
+      id: 'g2',
+      content: { kind: 'custom', title: 'Pintar' },
+      tracking: { mode: 'check' },
+      weekdays: [1, 5],
+      removedOn: null,
+    },
     {
       id: 'g1',
       content: { kind: 'preset', preset: 'read' },
+      tracking: PRESET_TRACKING.read,
       weekdays: [1, 2, 3, 4, 5, 6, 7],
       removedOn: '2026-11-27',
     },

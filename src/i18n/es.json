@@ -18,6 +18,44 @@
     "add": "Añadir nueva meta",
     "done": "Hecho"
   },
+  "units": {
+    "km": "km",
+    "mi": "millas",
+    "ml": "ml",
+    "min": "min",
+    "pages": "páginas",
+    "pieces": "piezas",
+    "times": "veces",
+    "l": "L",
+    "h": "h",
+    "m": "m"
+  },
+  "tracking": {
+    "mode": "Cómo se anota",
+    "modes": {
+      "check": "Marcar",
+      "amount": "Cantidad"
+    },
+    "target": "Objetivo",
+    "limit": "Máximo",
+    "invalid": "Escribe un número mayor que cero y de hasta {{max}}.",
+    "less": "Bajar 5",
+    "more": "Subir 5"
+  },
+  "amount": {
+    "progress": "{{value}} de {{target}}",
+    "close": "Listo",
+    "dial": "Cantidad a anotar",
+    "total": "Total de hoy",
+    "unit": "Unidad",
+    "limit": "{{value}} · máx. {{target}}",
+    "less": "Menos",
+    "more": "Más",
+    "max": "Máximo: {{value}}",
+    "add": "Añadir",
+    "remove": "Quitar",
+    "cancel": "Cancelar"
+  },
   "today": {
     "title": "Galardones",
     "state": {
@@ -59,6 +97,10 @@
     "partial": "{{value}} de {{target}}"
   },
   "year": {
+    "goal": {
+      "done": "Hecha",
+      "notDone": "Sin hacer"
+    },
     "title": "Año {{year}}",
     "days": "Días de {{year}}",
     "previous": "Año anterior",
@@ -111,15 +153,15 @@
   },
   "goals": {
     "presets": {
-      "read": "Leer 20 páginas",
-      "study": "Estudiar 1 h",
-      "exercise": "Hacer ejercicio 30 min",
+      "read": "Leer",
+      "study": "Estudiar",
+      "exercise": "Hacer ejercicio",
       "run": "Salir a correr",
       "bike": "Salir en bici",
-      "water": "Beber 2 L de agua",
-      "fruit": "Comer 3 piezas de fruta",
+      "water": "Beber agua",
+      "fruit": "Comer fruta",
       "diet": "Seguir la dieta",
-      "meditate": "Meditar 10 min",
+      "meditate": "Meditar",
       "journal": "Escribir el diario",
       "sleep": "Dormir antes de las 23:00",
       "wakeUp": "Levantarse pronto",
@@ -127,7 +169,7 @@
       "skincare": "Hacer skincare",
       "chores": "Tareas de casa",
       "inbox": "Orden digital",
-      "social": "Máx. 1 h 30 en redes"
+      "social": "Tiempo en redes"
     },
     "categories": {
       "read": "Lectura",
@@ -193,7 +235,9 @@
       "duplicate": "Ya tienes esa meta.",
       "day-full": "Algún día elegido ya tiene 12 metas.",
       "not-found": "Esa meta ya no existe.",
-      "not-scheduled": "Esa meta hoy no toca."
+      "not-scheduled": "Esa meta hoy no toca.",
+      "bad-tracking": "Revisa el objetivo y el salto.",
+      "wrong-mode": "Esta meta se anota de otra forma."
     }
   },
   "status": {

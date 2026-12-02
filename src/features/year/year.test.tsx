@@ -1,4 +1,4 @@
-import { act, screen, within } from '@testing-library/react'
+import { act, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it, vi } from 'vitest'
 import type { PresetId } from '../../domain/goal'
@@ -41,7 +41,7 @@ const days = (year = 2026) => within(grid(year)).getAllByRole('button')
 const day = (name: RegExp) => screen.getByRole('button', { name })
 /** La tira que cuenta cómo fue el día elegido. */
 const detail = () => {
-  const element = screen.getByRole('heading', { level: 2 }).closest<HTMLElement>('[data-strip]')
+  const element = document.querySelector<HTMLElement>('[data-strip]')
   if (!element) throw new Error('Falta el detalle del día')
   return element
 }
@@ -125,6 +125,43 @@ describe('detalle de un día', () => {
 
     expect(pressed()).toEqual([])
     expect(detail()).toHaveTextContent('Elige un día')
+  })
+
+  it('al tocar un día se abre la ventana con lo que se hizo y se cierra sin soltar el día', async () => {
+    const app = await openApp()
+    act(() => {
+      const state = app.store.getState()
+      state.addGoal({
+        content: { kind: 'preset', preset: 'water' },
+        weekdays: [1, 2, 3, 4, 5, 6, 7],
+      })
+      state.addGoal(preset('journal', [1, 2, 3, 4, 5, 6, 7]))
+      state.logAmount('g1', { kind: 'add', value: 1500 })
+    })
+    await app.openYear()
+
+    await userEvent.click(day(/^27 de noviembre: /))
+
+    const sheet = within(screen.getByRole('dialog', { name: /27 de noviembre/ }))
+    expect(sheet.getByText('Beber agua')).toBeInTheDocument()
+    expect(sheet.getByText('1 L 500 ml de 2 L')).toBeInTheDocument()
+    expect(sheet.getByText('Sin hacer')).toBeInTheDocument()
+
+    await userEvent.click(sheet.getByRole('button', { name: 'Listo' }))
+
+    await waitFor(() => {
+      expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+    })
+    expect(day(/^27 de noviembre: /)).toHaveAttribute('aria-pressed', 'true')
+  })
+
+  it('un día libre o por llegar no abre ventana', async () => {
+    const app = await openApp()
+    await app.openYear()
+
+    await userEvent.click(day(/^31 de diciembre: /))
+
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
   })
 
   it('solo hay un día elegido a la vez', async () => {

@@ -11,6 +11,7 @@ const goal = (id: 'g1' | 'g2', title: string): Goal => ({
   id,
   content: { kind: 'custom', title },
   weekdays: EVERY_DAY,
+  tracking: { mode: 'check' as const },
   removedOn: null,
 })
 const FIRST: DayKey = '2026-11-01'

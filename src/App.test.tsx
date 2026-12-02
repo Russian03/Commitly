@@ -112,7 +112,7 @@ describe('botón atrás', () => {
   it('cierra las páginas de una en una', async () => {
     await renderApp()
     await click('Añadir nueva meta')
-    await clickCard('Leer 20 páginas')
+    await clickCard('Leer')
 
     pressBack()
     expect(title()).toHaveTextContent('Añadir meta')
@@ -211,7 +211,7 @@ describe('estados de los datos', () => {
     fail = true
 
     await click('Añadir nueva meta')
-    await clickCard('Leer 20 páginas')
+    await clickCard('Leer')
     await click('Añadir')
 
     expect(await screen.findByRole('alert')).toHaveTextContent('No se ha podido guardar')

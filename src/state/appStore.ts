@@ -1,8 +1,15 @@
 /** El estado de la app: los datos, el día de hoy y cómo va el guardado. */
 import { createStore } from 'zustand/vanilla'
 import type { LoadResult, Repository } from '../data/repository'
-import type { ActionResult } from '../domain/actions'
-import { addGoal, markLevelSeen, removeGoal, toggleGoal, updateGoal } from '../domain/actions'
+import type { ActionResult, AmountChange } from '../domain/actions'
+import {
+  addGoal,
+  logAmount,
+  markLevelSeen,
+  removeGoal,
+  toggleGoal,
+  updateGoal,
+} from '../domain/actions'
 import type { AppData } from '../domain/appData'
 import { createEmptyData } from '../domain/appData'
 import type { CatchUp } from '../domain/catchUp'
@@ -25,6 +32,8 @@ export interface AppState {
   /** Pasa de día si hace falta. Se llama al volver a la app y a las 8:00. */
   readonly refreshDay: () => void
   readonly toggle: (id: GoalId) => void
+  /** Anota cantidad (en la unidad base) en una meta de hoy. */
+  readonly logAmount: (id: GoalId, change: AmountChange) => GoalError | null
   /** Devuelven el motivo del rechazo, o `null` si el cambio se ha hecho. */
   readonly addGoal: (draft: GoalDraft) => GoalError | null
   readonly updateGoal: (id: GoalId, draft: GoalDraft) => GoalError | null
@@ -136,6 +145,7 @@ export function createAppStore(repository: Repository, now: () => Date = () => n
         apply((data, today) => toggleGoal(data, today, id))
       },
 
+      logAmount: (id, change) => apply((data, today) => logAmount(data, today, id, change)),
       addGoal: (draft) => apply((data, today) => addGoal(data, today, draft)),
       updateGoal: (id, draft) => apply((data, today) => updateGoal(data, today, id, draft)),
       removeGoal: (id) => apply((data, today) => removeGoal(data, today, id)),

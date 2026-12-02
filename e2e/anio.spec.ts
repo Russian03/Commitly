@@ -63,7 +63,7 @@ for (const [width, height] of [
       style.setProperty('--safe-area-inset-top', '36px')
       style.setProperty('--safe-area-inset-bottom', '16px')
     })
-    for (const name of ['Leer 20 páginas', 'Estudiar 1 h']) await addPreset(page, name)
+    for (const name of ['Seguir la dieta', 'Hacer skincare']) await addPreset(page, name)
     await button(page, 'Año').click()
 
     await expect(days(page)).toHaveCount(366)
@@ -84,8 +84,8 @@ for (const [width, height] of [
 test('al cumplir las metas el día se pinta y al tocarlo se cuenta cómo fue', async ({ page }) => {
   await page.clock.install({ time: new Date(2026, 10, 27, 12) })
   await page.goto('/')
-  await addPreset(page, 'Leer 20 páginas')
-  await card(page, 'Leer 20 páginas').click()
+  await addPreset(page, 'Seguir la dieta')
+  await card(page, 'Seguir la dieta').click()
   await button(page, 'Año').click()
 
   const today = page.getByRole('button', { name: /^27 de noviembre: / })
@@ -110,8 +110,8 @@ test('con historial se puede volver al año anterior', async ({ page, baseURL })
   const problems = await watchProblems(page, baseURL)
   await page.clock.install({ time: new Date(2025, 11, 31, 12) })
   await page.goto('/')
-  await addPreset(page, 'Leer 20 páginas')
-  await card(page, 'Leer 20 páginas').click()
+  await addPreset(page, 'Seguir la dieta')
+  await card(page, 'Seguir la dieta').click()
   await page.clock.setSystemTime(new Date(2026, 0, 2, 12))
   await page.reload()
   // Primera vez tras días sin entrar: sale la ventana de puntos.
