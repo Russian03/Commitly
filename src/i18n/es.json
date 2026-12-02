@@ -239,7 +239,8 @@
   },
   "licenses": {
     "title": "Licencias",
-    "intro": "Commitly incluye software de terceros. Toca cada uno para leer su licencia."
+    "intro": "Commitly incluye software de terceros. Toca cada uno para leer su licencia.",
+    "illustrations": "Las ilustraciones se han generado con IA por Kling AI."
   },
   "summary": {
     "title": "Tus puntos",

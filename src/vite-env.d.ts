@@ -1,10 +1,3 @@
-/// <reference types="vite/client" />
-
-interface ImportMetaEnv {
-  /** `1` compila con datos de prueba para ver la subida de nivel. */
-  readonly VITE_DEMO?: string
-}
-
 /** Versión de `package.json`, inyectada al compilar. */
 declare const __APP_VERSION__: string
 

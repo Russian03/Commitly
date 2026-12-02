@@ -239,7 +239,8 @@
   },
   "licenses": {
     "title": "Licenses",
-    "intro": "Commitly includes third-party software. Tap each one to read its license."
+    "intro": "Commitly includes third-party software. Tap each one to read its license.",
+    "illustrations": "The illustrations were generated with AI by Kling AI."
   },
   "summary": {
     "title": "Your points",

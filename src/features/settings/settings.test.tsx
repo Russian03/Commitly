@@ -215,6 +215,7 @@ describe('licencias', () => {
     await openSettings()
     await click(/^Licencias/)
     expect(title()).toHaveTextContent('Licencias')
+    expect(screen.getByText(/ilustraciones se han generado con IA por Kling AI/)).toBeVisible()
     const entry = () => screen.getByRole('button', { name: /^React Bits / })
     expect(screen.queryByText(/Commons Clause Restriction/)).not.toBeInTheDocument()
 

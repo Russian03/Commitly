@@ -33,6 +33,28 @@ pnpm android:apk   # APK de depuración en android/app/build/outputs/apk/debug/
 La app no pide ningún permiso de Android, ni siquiera acceso a Internet. Ver
 [Privacidad](docs/PRIVACIDAD.md).
 
+## Créditos
+
+- **Inspiración del diseño:** la interfaz parte de un concepto de UI/UX de
+  [waxyweb.agency](https://waxyweb.agency), visto en Pinterest. El concepto, su composición y su
+  identidad visual pertenecen a sus autores. Commitly es un proyecto independiente, sin relación
+  con ellos ni respaldo suyo. Commitly es gratuito, sin fines comerciales y de código visible;
+  si los autores del concepto piden cambiar o quitar algún elemento (como el logo o el titular de
+  inicio), se cambiará.
+- **Ilustraciones:** los personajes de las metas se generaron con la generación de imágenes con IA
+  de [Kling AI](https://kling.ai) y se retocaron y recortaron en este repositorio
+  (`scripts/illustrations.ts`). Se generaron entre el 1 y el 2 de diciembre de 2026 con un plan
+  Standard de Kling AI (modelo `kling-image-v4_0`), cuyo plan permite el uso comercial de lo que
+  genera. No tienen licencia de reutilización; ver [LICENSE](LICENSE).
+- **Software y tipografía:** los componentes de terceros que van dentro de la app, con sus
+  licencias, están en **Ajustes → Licencias** y en [`docs/licencias`](docs/licencias). Inter Tight
+  usa la licencia SIL Open Font License; los iconos son de Phosphor Icons (MIT); el efecto de las
+  chispas está adaptado de React Bits (MIT + Commons Clause).
+
+## Seguridad
+
+Para avisar de una vulnerabilidad, ver [SECURITY.md](SECURITY.md).
+
 ## Licencia
 
 © 2026 Russian03. Todos los derechos reservados. Ver [LICENSE](LICENSE).
