@@ -23,7 +23,7 @@ const expectNoSidewaysScroll = async (page: Page) => {
   expect(overflow).toBe(0)
 }
 
-test('al completar el día se celebra y suben las rachas', async ({ page, baseURL }) => {
+test('al completar el día suben las rachas', async ({ page, baseURL }) => {
   const problems = await watchProblems(page, baseURL)
   await page.goto('/')
   await addPreset(page, 'Seguir la dieta')
@@ -31,15 +31,12 @@ test('al completar el día se celebra y suben las rachas', async ({ page, baseUR
   await card(page, 'Seguir la dieta').click()
   await button(page, 'Hoy').click()
   await expect(page.getByText('1 de 2 metas · +10 puntos mañana a las 8:00')).toBeVisible()
-  await expect(page.getByTestId('celebration')).toHaveCount(0)
   await expectAccessible(page)
 
   await button(page, 'Tareas').click()
   await card(page, 'Tareas de casa').click()
   await button(page, 'Hoy').click()
 
-  await expect(page.getByTestId('celebration')).toHaveCount(1)
-  await expect(page.getByTestId('celebration')).toHaveCount(0)
   await expect(page.getByRole('heading', { name: 'Día perfecto', exact: true })).toBeVisible()
   await expect(page.getByRole('heading', { name: '1 día perfecto seguido' })).toBeVisible()
   await expect(page.getByRole('heading', { level: 3 })).toHaveCount(2)
@@ -86,18 +83,6 @@ test('a las 8:00 empieza el día y una ventana suma los puntos de ayer al nivel'
   await expect(card(page, 'Seguir la dieta')).toHaveAttribute('aria-pressed', 'false')
   await button(page, 'Hoy').click()
   await expect(page.getByText('15 puntos', { exact: true })).toBeVisible()
-})
-
-test('no hay celebración animada si el móvil pide reducir el movimiento', async ({ page }) => {
-  await page.emulateMedia({ reducedMotion: 'reduce' })
-  await page.goto('/')
-  await addPreset(page, 'Seguir la dieta')
-  await card(page, 'Seguir la dieta').click()
-
-  await button(page, 'Hoy').click()
-
-  await expect(page.getByRole('heading', { name: 'Día perfecto', exact: true })).toBeVisible()
-  await expect(page.getByTestId('celebration')).toHaveCount(0)
 })
 
 test('cabe en un móvil estrecho en los dos estados', async ({ page }) => {

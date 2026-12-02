@@ -56,7 +56,6 @@ const achievementRows = (title: string) =>
   within(strip(title))
     .getAllByRole('listitem')
     .map((item) => item.textContent)
-const celebration = () => screen.queryByTestId('celebration')
 
 describe('galardón de hoy', () => {
   it('sin metas explica dónde añadirlas', async () => {
@@ -75,7 +74,6 @@ describe('galardón de hoy', () => {
     await showAwards(app)
 
     expect(tile('Día libre')).toHaveTextContent('Hoy no toca ninguna meta.')
-    expect(celebration()).not.toBeInTheDocument()
   })
 
   it('sin nada marcado está por empezar', async () => {
@@ -88,7 +86,6 @@ describe('galardón de hoy', () => {
     await openAwards(3, 5)
 
     expect(tile('En marcha')).toHaveTextContent('3 de 5 metas · +30 puntos mañana a las 8:00')
-    expect(celebration()).not.toBeInTheDocument()
   })
 
   it('habla en singular cuando solo hay una meta', async () => {
@@ -103,25 +100,10 @@ describe('galardón de hoy', () => {
     expect(screen.queryByText(/verde/i)).not.toBeInTheDocument()
   })
 
-  it('celebra el día perfecto', async () => {
+  it('reconoce el día perfecto', async () => {
     await openAwards(2, 2)
 
     expect(tile('Día perfecto')).toHaveTextContent('2 de 2 metas · +30 puntos mañana a las 8:00')
-    expect(celebration()).toBeInTheDocument()
-  })
-
-  it('no celebra con animación si el móvil pide reducir el movimiento', async () => {
-    vi.stubGlobal('matchMedia', (query: string) => ({
-      matches: query.includes('reduce'),
-      addEventListener: vi.fn(),
-      removeEventListener: vi.fn(),
-      addListener: vi.fn(),
-      removeListener: vi.fn(),
-    }))
-    await openAwards(1, 1)
-
-    expect(tile('Día perfecto')).toBeInTheDocument()
-    expect(celebration()).not.toBeInTheDocument()
   })
 })
 

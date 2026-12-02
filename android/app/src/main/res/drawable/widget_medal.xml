@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- El galardón de ui/design/awardShape.ts. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="96dp"
+    android:height="96dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <path
+        android:fillColor="@color/level_4"
+        android:pathData="M7.5,13.1 L3.6,17 L6.2,17.8 L7,20.4 L11.2,16.2 L12,15 Z M16.5,13.1 L20.4,17 L17.8,17.8 L17,20.4 L12.8,16.2 L12,15 Z"
+        android:strokeColor="@color/title"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:strokeWidth="0.95" />
+    <path
+        android:fillColor="@color/level_4"
+        android:pathData="M5.8,8.8 a6.2,6.2 0,1 0,12.4 0 a6.2,6.2 0,1 0,-12.4 0 Z"
+        android:strokeColor="@color/title"
+        android:strokeWidth="0.95" />
+    <path
+        android:fillColor="@color/level_2"
+        android:pathData="M12,5.8 L12.82,7.67 L14.85,7.87 L13.33,9.23 L13.76,11.23 L12,10.2 L10.24,11.23 L10.67,9.23 L9.15,7.87 L11.18,7.67 Z"
+        android:strokeColor="@color/level_2"
+        android:strokeLineJoin="round"
+        android:strokeWidth="0.95" />
+</vector>
