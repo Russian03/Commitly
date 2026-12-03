@@ -13,7 +13,8 @@ Por favor, no abras una incidencia pública. Usa el aviso privado de vulnerabili
 
 ## What the app does and does not do · Qué hace y qué no hace la app
 
-- No Android permissions, not even Internet. · Sin permisos de Android, ni siquiera Internet.
+- No Internet access; the only permissions are for local reminders. · Sin acceso a Internet; los
+  únicos permisos son para los recordatorios locales.
 - Data only on the device, excluded from backups. · Datos solo en el dispositivo, fuera de las
   copias de seguridad.
 - Dependencies are audited in CI and new releases wait three days before being installed. · Las
