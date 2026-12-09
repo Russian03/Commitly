@@ -7,7 +7,9 @@ import type { Goal, GoalContent, GoalDraft, GoalError, GoalId, Tracking } from '
 import {
   defaultTracking,
   isAmount,
+  isLimit,
   MAX_AMOUNT,
+  MAX_LIMIT_AMOUNT,
   MAX_GOALS_PER_DAY,
   normalizeTitle,
   PRESET_MAX_TARGET,
@@ -94,10 +96,18 @@ function withoutAmount(
   return Object.fromEntries(Object.entries(amounts ?? {}).filter(([other]) => other !== id))
 }
 
-function placeInRecord(record: DayRecord, id: GoalId, wanted: boolean, weight: Weight): DayRecord {
+function placeInRecord(
+  record: DayRecord,
+  id: GoalId,
+  wanted: boolean,
+  weight: Weight,
+  startsDone = false,
+): DayRecord {
   const present = record.scheduled.includes(id)
   if (wanted && !present && record.scheduled.length < MAX_GOALS_PER_DAY) {
-    return withWeight({ ...record, scheduled: [...record.scheduled, id] }, id, weight)
+    const placed = { ...record, scheduled: [...record.scheduled, id] }
+    // Un tope empieza cumplido: solo deja de estarlo al pasarse.
+    return withWeight(startsDone ? { ...placed, done: [...placed.done, id] } : placed, id, weight)
   }
   if (wanted && present) return withWeight(record, id, weight)
   if (!wanted && present) {
@@ -123,12 +133,13 @@ function placeFromToday(
   id: GoalId,
   weekdays: readonly Weekday[],
   weight: Weight = 1,
+  startsDone = false,
 ): DayRecords {
   const changes = dayEntries(days)
     .filter(([day]) => day >= today)
     .map(([day, record]) => [
       day,
-      placeInRecord(record, id, weekdays.includes(weekdayOf(day)), weight),
+      placeInRecord(record, id, weekdays.includes(weekdayOf(day)), weight, startsDone),
     ])
   return { ...days, ...(Object.fromEntries(changes) as DayRecords) }
 }
@@ -143,7 +154,14 @@ export function addGoal(data: AppData, today: DayKey, draft: GoalDraft): ActionR
   return accept({
     ...current,
     goals: [goal, ...current.goals],
-    days: placeFromToday(current.days, today, goal.id, goal.weekdays, weightOf(goal)),
+    days: placeFromToday(
+      current.days,
+      today,
+      goal.id,
+      goal.weekdays,
+      weightOf(goal),
+      isLimit(goal.tracking),
+    ),
     nextGoalNumber: current.nextGoalNumber + 1,
   })
 }
@@ -168,7 +186,14 @@ export function updateGoal(
   if (isAmount(clean.tracking) !== isAmount(existing.tracking)) return reject('bad-tracking')
 
   const current = reconcile(data, today)
-  const days = placeFromToday(current.days, today, id, clean.weekdays, weightOf(clean))
+  const days = placeFromToday(
+    current.days,
+    today,
+    id,
+    clean.weekdays,
+    weightOf(clean),
+    isLimit(clean.tracking),
+  )
   return accept({
     ...current,
     goals: current.goals.map((goal) => (goal.id === id ? { ...goal, ...clean } : goal)),
@@ -191,7 +216,8 @@ function retargetToday(
     [today]: withAmount(
       record,
       id,
-      Math.min(amount.value, tracking.target),
+      // Un tope no recorta lo ya gastado: pasarse sigue contando.
+      tracking.limit === true ? amount.value : Math.min(amount.value, tracking.target),
       tracking.target,
       tracking.limit === true,
     ),
@@ -256,7 +282,7 @@ export type AmountChange =
 
 /**
  * Anota cantidad en una meta de hoy, en la unidad base. La meta se cumple al llegar al objetivo y
- * deja de estarlo si luego se baja. Los días pasados no se pueden editar.
+ * deja de estarlo si luego se baja. En un tope es al revés: está cumplida hasta pasarse. Los días pasados no se pueden editar.
  */
 export function logAmount(
   data: AppData,
@@ -275,8 +301,9 @@ export function logAmount(
   const previous = record.amounts?.[id]
   const base = change.kind === 'add' ? (previous?.value ?? 0) + change.value : change.value
   const target = previous?.target ?? goal.tracking.target
-  // No se anota más de lo que se había propuesto.
-  const value = Math.min(target, Math.max(0, roundAmount(base)))
+  // No se anota más de lo que se había propuesto; en un tope sí se puede pasar, hasta un día entero.
+  const ceiling = goal.tracking.limit === true ? MAX_LIMIT_AMOUNT : target
+  const value = Math.min(ceiling, Math.max(0, roundAmount(base)))
   return accept({
     ...current,
     days: {

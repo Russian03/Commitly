@@ -487,7 +487,8 @@ describe('metas con cantidad', () => {
     expect(card('Tiempo en redes')).toHaveAccessibleName('Tiempo en redes 0 min · máx. 35 min')
 
     await clickCard('Tiempo en redes')
-    expect(dialog().getByRole('slider')).toHaveAttribute('aria-valuemax', '35')
+    // En un tope el dial deja pasarse (hasta un día entero): pasarse es incumplir.
+    expect(dialog().getByRole('slider')).toHaveAttribute('aria-valuemax', '1440')
     await press('Añadir')
     await closed()
     expect(logged(store)?.done).toEqual(['g1'])

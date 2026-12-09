@@ -3,7 +3,7 @@ import { recordedDays } from './appData'
 import type { DayKey } from './date'
 import { addDays, daysBetween, weekdayOf } from './date'
 import type { Goal, GoalId } from './goal'
-import { MAX_GOALS_PER_DAY } from './goal'
+import { isLimit, MAX_GOALS_PER_DAY } from './goal'
 import { weightOf, withWeight } from './weight'
 
 /** Unos tres años. Evita generar historial sin fin si el reloj del móvil salta al futuro. */
@@ -47,7 +47,10 @@ export function reconcile(data: AppData, today: DayKey): AppData {
       .filter((goal) => scheduled.includes(goal.id))
       .reduce<DayRecord>((record, goal) => withWeight(record, goal.id, weightOf(goal)), {
         scheduled,
-        done: [],
+        // Un tope (tiempo en redes) empieza cumplido: solo se incumple al pasarse.
+        done: scheduled.filter((id) =>
+          goals.some((goal) => goal.id === id && isLimit(goal.tracking)),
+        ),
       })
   }
   return { ...data, days }
