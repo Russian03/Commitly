@@ -69,7 +69,10 @@ export type Tracking =
       readonly target: number
       /** Salto de cada toque o del dial, en la unidad que se enseña. Se calcula con el objetivo. */
       readonly step: number
-      /** Un tope en vez de un objetivo: se cumple con anotar `target` o menos (tiempo en redes). */
+      /**
+       * Un tope en vez de un objetivo: el día empieza cumplido y deja de estarlo al anotar más de
+       * `target` (tiempo en redes).
+       */
       readonly limit?: true | undefined
     }
 
@@ -78,6 +81,13 @@ export type AmountTracking = Exclude<Tracking, { readonly mode: 'check' }>
 export const CHECK: Tracking = { mode: 'check' }
 
 export const MAX_AMOUNT = 100_000
+
+/** Lo máximo que se puede anotar en un tope: un día entero en minutos. Pasar del tope no se recorta. */
+export const MAX_LIMIT_AMOUNT = 1440
+
+export function isLimit(tracking: Tracking): boolean {
+  return isAmount(tracking) && tracking.limit === true
+}
 
 export function isAmount(tracking: Tracking): tracking is AmountTracking {
   return tracking.mode !== 'check'

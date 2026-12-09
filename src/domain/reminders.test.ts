@@ -80,12 +80,16 @@ describe('reminders', () => {
     expect(all.find((item) => item.at.getDate() === 30 && item.kind === 'start')?.count).toBe(2)
   })
 
-  it('un tope no se nombra en los recordatorios sueltos', () => {
-    const kinds = ofDay(withGoals([{ content: preset('social').content, weekdays: [5] }])).map(
-      (item) => item.kind,
-    )
+  it('un tope empieza cumplido, así que no cuenta como pendiente ni se nombra', () => {
+    const social = { content: preset('social').content, weekdays: [5] as const }
+    const alone = ofDay(withGoals([social])).map((item) => item.kind)
+    expect(alone).toEqual(['start'])
 
-    expect(kinds).toEqual(['start', 'pending'])
+    const diet = { content: preset('diet').content, weekdays: [5] as const }
+    const named = ofDay(withGoals([social, diet])).flatMap((item) =>
+      item.kind === 'nudge' && item.goal ? [item.goal.content] : [],
+    )
+    expect(named).toEqual(named.map(() => preset('diet').content))
   })
 
   const streak = (days: number) => {

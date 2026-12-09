@@ -2,6 +2,7 @@ import { XIcon } from '@phosphor-icons/react/X'
 import { useCallback, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { AmountTracking, Goal } from '../../domain/goal'
+import { MAX_LIMIT_AMOUNT } from '../../domain/goal'
 import { DISTANCE_UNITS, fromBase, isDistance, roundAmount, toBase } from '../../domain/units'
 import { useApp } from '../../state/context'
 import { Button } from '../../ui/design/Button'
@@ -45,14 +46,15 @@ function Body({ goal, value }: Omit<Props, 'onClose'>) {
   // Lo que se va a añadir o quitar, en la unidad base: cambiar km por millas no lo mueve.
   const [draft, setDraft] = useState(0)
   const shown = fromBase(draft, unit)
-  const shownTarget = fromBase(tracking.target, unit)
+  // Lo máximo que se puede anotar: el objetivo, o en un tope, hasta un día entero para poder pasarse.
+  const ceiling = tracking.limit ? MAX_LIMIT_AMOUNT : tracking.target
+  const shownCeiling = fromBase(ceiling, unit)
   const format = useCallback(
     (displayed: number) => formatAmount(toBase(displayed, unit), unit, t, i18n.language),
     [unit, t, i18n.language],
   )
 
-  /** No se anota más de lo que se había propuesto. */
-  const clamp = (base: number) => Math.max(0, Math.min(tracking.target, base))
+  const clamp = (base: number) => Math.max(0, Math.min(ceiling, base))
 
   // Lo que se pase por arriba o por abajo se queda en el objetivo o en cero.
   const apply = (sign: 1 | -1) => {
@@ -108,7 +110,7 @@ function Body({ goal, value }: Omit<Props, 'onClose'>) {
         <CometDial
           value={shown}
           min={0}
-          max={shownTarget}
+          max={shownCeiling}
           step={step}
           format={format}
           label={t('amount.dial')}
@@ -156,7 +158,7 @@ function Body({ goal, value }: Omit<Props, 'onClose'>) {
             type="button"
             className={styles.round}
             aria-label={t('amount.more')}
-            disabled={draft >= tracking.target}
+            disabled={draft >= ceiling}
             onClick={() => {
               nudge(step)
             }}

@@ -367,18 +367,63 @@ describe('metas con cantidad', () => {
     expect(data.goals[0]?.tracking).toMatchObject({ step: 50 })
   })
 
-  it('un tope se cumple al anotar igual o menos, también cero', () => {
-    const social = unwrap(
-      addGoal(createEmptyData(), FRIDAY, { ...preset('social'), tracking: undefined }),
-    )
-    expect(social.goals[0]?.tracking).toMatchObject({ limit: true, target: 90 })
+  describe('un tope (tiempo en redes)', () => {
+    const withSocial = () =>
+      unwrap(addGoal(createEmptyData(), FRIDAY, { ...preset('social'), tracking: undefined }))
 
-    const calm = unwrap(logAmount(social, FRIDAY, 'g1', { kind: 'set', value: 0 }))
-    expect(calm.days[FRIDAY]?.done).toEqual(['g1'])
+    it('es un tope de 1 h 30', () => {
+      expect(withSocial().goals[0]?.tracking).toMatchObject({ limit: true, target: 90 })
+    })
 
-    const over = unwrap(logAmount(calm, FRIDAY, 'g1', { kind: 'set', value: 120 }))
-    // No se puede anotar más que el tope.
-    expect(over.days[FRIDAY]?.amounts?.g1?.value).toBe(90)
+    it('empieza cumplido el día que se crea', () => {
+      expect(withSocial().days[FRIDAY]?.done).toEqual(['g1'])
+    })
+
+    it('sigue cumplido al sumar tiempo sin pasarse, también justo en el tope', () => {
+      const used = unwrap(logAmount(withSocial(), FRIDAY, 'g1', { kind: 'add', value: 90 }))
+
+      expect(used.days[FRIDAY]?.amounts?.g1?.value).toBe(90)
+      expect(used.days[FRIDAY]?.done).toEqual(['g1'])
+    })
+
+    it('deja de estar cumplido al pasarse y se anota lo gastado de verdad', () => {
+      const over = unwrap(logAmount(withSocial(), FRIDAY, 'g1', { kind: 'set', value: 120 }))
+
+      expect(over.days[FRIDAY]?.amounts?.g1?.value).toBe(120)
+      expect(over.days[FRIDAY]?.done).toEqual([])
+    })
+
+    it('vuelve a cumplirse al quitar tiempo hasta quedar dentro del tope', () => {
+      const over = unwrap(logAmount(withSocial(), FRIDAY, 'g1', { kind: 'set', value: 120 }))
+      const back = unwrap(logAmount(over, FRIDAY, 'g1', { kind: 'add', value: -30 }))
+
+      expect(back.days[FRIDAY]?.done).toEqual(['g1'])
+    })
+
+    it('no admite más de un día entero de redes', () => {
+      const day = unwrap(logAmount(withSocial(), FRIDAY, 'g1', { kind: 'set', value: 99_999 }))
+
+      expect(day.days[FRIDAY]?.amounts?.g1?.value).toBe(1440)
+    })
+
+    it('un día nuevo empieza cumplido sin haber anotado nada', () => {
+      const next = reconcile(withSocial(), '2026-11-28')
+
+      expect(next.days['2026-11-28']?.done).toEqual(['g1'])
+    })
+
+    it('al editar el objetivo no recorta lo ya gastado', () => {
+      const over = unwrap(logAmount(withSocial(), FRIDAY, 'g1', { kind: 'set', value: 120 }))
+      const edited = unwrap(
+        updateGoal(over, FRIDAY, 'g1', {
+          ...preset('social'),
+          tracking: { mode: 'count', unit: 'min', target: 60, step: 5, limit: true },
+        }),
+      )
+
+      expect(edited.days[FRIDAY]?.amounts?.g1?.value).toBe(120)
+      expect(edited.days[FRIDAY]?.done).toEqual([])
+    })
   })
 
   it('no anota más de lo que se había propuesto', () => {
